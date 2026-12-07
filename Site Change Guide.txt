@@ -1,0 +1,82 @@
+Project Context: Internal Employee Learning Center LMS
+
+We are converting an existing Next.js learning center from a Contentful-based CMS into a custom LMS architecture.
+
+Current stack:
+- Next.js frontend
+- Supabase for authentication and database
+- Cloudflare R2 planned for SCORM package storage
+- SCORM packages will contain all actual course content (videos, lessons, quizzes, assessments, etc.)
+
+Important architecture decision:
+Contentful is being removed completely. The LMS application will own the course metadata and user data.
+
+Current Supabase setup:
+- Supabase Auth is working.
+- public.profiles table exists and links 1:1 with auth.users using the same UUID.
+- Profiles contain user information and roles:
+  - employee
+  - admin
+- Admin users should have access to management features.
+- Employees should only see normal learning features.
+
+New LMS database structure currently created:
+1. categories
+- Stores course categories (Safety, Products, Leadership, etc.)
+- Used for filtering and navigation.
+
+2. courses
+- Stores course metadata only.
+- Does NOT store lessons, quizzes, or content.
+- Fields include:
+  - title
+  - description
+  - category
+  - thumbnail
+  - estimated duration
+  - required/optional/recommended type
+  - featured flag
+  - status (draft, published, archived)
+
+3. course_versions
+- Stores SCORM versions for each course.
+- Allows updating SCORM packages without losing course history.
+- Will eventually contain:
+  - SCORM version
+  - R2 file path
+  - launch file
+  - current version indicator
+
+Next development goal:
+Replace all existing Contentful data fetching in the frontend with Supabase queries.
+
+Required changes:
+1. Remove Contentful dependencies, queries, and types related to courses/categories.
+2. Create a Supabase data layer/service for fetching:
+   - categories
+   - published courses
+   - featured courses
+   - courses by category
+3. Update existing UI components to use Supabase data instead of Contentful:
+   - homepage featured courses
+   - category tiles
+   - course cards
+   - filters/search
+   - course listing pages
+4. Preserve the existing UI/UX where possible; only replace the data source.
+5. Use TypeScript types matching the Supabase schema.
+6. Handle loading states, empty states, and errors.
+
+Future planned features (do not implement yet, but design with them in mind):
+- Admin dashboard for creating/editing courses
+- SCORM ZIP upload flow:
+    Admin uploads ZIP
+    -> Store package in Cloudflare R2
+    -> Create course_version record
+    -> Launch SCORM player from course page
+- Course completion tracking
+- Assignments
+- Employee awards/badges
+- Reporting dashboards
+
+Do not create lesson, quiz, or question tables because SCORM packages own all course content.

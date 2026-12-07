@@ -1,0 +1,355 @@
+Yes. This is the right time to give the AI agent a clear **database contract** before it builds the admin functionality. The goal is that the admin pages are built around the database structure we already decided on, instead of the agent making assumptions.
+
+Below is a concise but complete reference you can provide to the agent.
+
+---
+
+# Supabase LMS Database Structure (Current Architecture)
+
+## Overview
+
+The LMS uses Supabase PostgreSQL as the source of truth for all LMS metadata and Supabase Auth for user authentication (session cookies, PKCE authorization code exchange, and password management).
+
+SCORM content storage is abstracted behind `@aws-sdk/client-s3` (Cloudflare R2 / Backblaze B2 / S3-compatible object storage) with a local disk fallback (`public/scorm/`). Supabase stores the metadata required to organize, launch, and track courses.
+
+Current architecture & employee lifecycle:
+
+```
+Employee Directory API / Sync Service
+                 |
+                 v
+          public.profiles (id: employee profile UUID)
+                 |
+                 | (auth_user_id link when LMS account is activated)
+                 v
+            auth.users (id: Supabase Auth UUID)
+
+─────────────────────────────────────────────────────────────
+
+categories        courses (Catalog Access Only - No Assignments in MVP)
+                      |
+                      v
+              course_versions
+                      |
+                      v
+        Object Storage (R2/S3/B2) / Local Fallback
+```
+
+---
+
+# Table: profiles
+
+Purpose:
+Stores employee directory data and LMS user profile information.
+
+Relationship & Lifecycle:
+- Employee profiles are imported and synced from the Employee Directory API into `public.profiles`.
+- Primary key `profiles.id` is generated for the employee profile and is **NOT equal** to `auth.users.id`.
+- When an employee is provisioned for LMS access (or registers), a Supabase Auth user is created, and `profiles.auth_user_id` is linked to `auth.users.id`.
+- Access control middleware (`src/proxy.ts`) and post-login actions enforce `employment_status = 'Active'` and `account_status = 'Active'`.
+
+```
+profiles.id (Employee Profile UUID)
+      |
+      | (Linked via profiles.auth_user_id)
+      v
+auth.users.id (Supabase Auth UUID)
+```
+
+Schema:
+
+| Column            | Type        | Required | Description                                          |
+| ----------------- | ----------- | -------- | ---------------------------------------------------- |
+| id                | uuid        | Yes      | Primary key (employee profile UUID)                  |
+| auth_user_id      | uuid        | No       | References auth.users.id (unique partial index)      |
+| first_name        | text        | No       | User first name                                      |
+| last_name         | text        | No       | User last name                                       |
+| full_name         | text        | No       | Formatted display name                               |
+| email             | text        | Yes      | User email (unique)                                  |
+| role              | text        | Yes      | employee/admin                                       |
+| department        | text        | No       | Employee department                                  |
+| job_title         | text        | No       | Employee job title                                   |
+| manager           | text        | No       | Manager name                                         |
+| location          | text        | No       | Office location                                      |
+| phone             | text        | No       | Contact phone                                        |
+| employment_status | text        | Yes      | Active / Archived                                    |
+| account_status    | text        | Yes      | Pending / Active / Disabled / Suspended              |
+| is_active         | boolean     | Yes      | Directory active status flag                         |
+| last_synced_at    | timestamptz | No       | Timestamp of last Directory API sync                 |
+| created_at        | timestamptz | Yes      | Created timestamp                                    |
+| updated_at        | timestamptz | Yes      | Updated timestamp                                    |
+
+Role values:
+```
+employee
+admin
+```
+
+---
+
+# Table: categories
+
+Purpose:
+Stores course categories used for navigation and catalog filtering.
+
+Schema:
+
+| Column      | Type        | Required | Description           |
+| ----------- | ----------- | -------- | --------------------- |
+| id          | uuid        | Yes      | Primary key           |
+| name        | text        | Yes      | Category display name |
+| description | text        | No       | Category description  |
+| created_at  | timestamptz | Yes      | Created timestamp     |
+| updated_at  | timestamptz | Yes      | Updated timestamp     |
+
+---
+
+# Table: courses
+
+Purpose:
+Stores course metadata shown throughout the LMS catalog.
+
+Important Architectural Notes:
+1. **Catalog Access Only (MVP Scope)**: Course assignments, mandatory training enforcement, and due dates are intentionally **NOT part of MVP**. All published courses are available through the catalog to all active employees. Assignment features may be added in future phases.
+2. **`course_type` UI Removal**: The `course_type` property (`required`/`optional`/`recommended`) has been removed from all learner and admin UI surfaces for MVP simplification. The DB column is maintained for schema stability, defaulting to `"optional"` on mutations.
+3. All learning content lives inside the SCORM package (`course_versions`).
+
+Schema:
+
+| Column             | Type        | Required | Description                             |
+| ------------------ | ----------- | -------- | --------------------------------------- |
+| id                 | uuid        | Yes      | Primary key                             |
+| category_id        | uuid        | No       | References categories.id                |
+| title              | text        | Yes      | Course name                             |
+| description        | text        | No       | Course description                      |
+| thumbnail_url      | text        | No       | Course image URL                        |
+| estimated_duration | integer     | No       | Duration in minutes                     |
+| course_type        | text        | Yes      | Hidden from UI; defaulted to "optional" |
+| featured           | boolean     | Yes      | Show on homepage featured section       |
+| status             | text        | Yes      | draft/published/archived                |
+| created_by         | uuid        | No       | References profiles.id                  |
+| created_at         | timestamptz | Yes      | Created timestamp                       |
+| updated_at         | timestamptz | Yes      | Updated timestamp                       |
+
+Status values:
+```
+draft
+published
+archived
+```
+
+Relationship:
+
+```
+categories
+      |
+      |
+      v
+ courses
+      |
+      |
+      v
+course_versions
+```
+
+---
+
+# Table: course_versions
+
+Purpose:
+Tracks SCORM package versions for courses.
+
+A course can have multiple versions.
+
+Example:
+
+```
+Forklift Safety
+
+Version 1.0
+(old SCORM package)
+
+Version 1.1
+(current SCORM package)
+```
+
+This prevents losing historical information when training content changes.
+
+Schema:
+
+| Column          | Type        | Required | Description            |
+| --------------- | ----------- | -------- | ---------------------- |
+| id              | uuid        | Yes      | Primary key            |
+| course_id       | uuid        | Yes      | References courses.id  |
+| version_number  | text        | Yes      | Example: 1.0, 1.1      |
+| scorm_version   | text        | No       | 1.2 or 2004            |
+| scorm_file_path | text        | No       | Future R2 location     |
+| launch_file     | text        | No       | SCORM entry file       |
+| is_current      | boolean     | Yes      | Active version         |
+| created_by      | uuid        | No       | References profiles.id |
+| created_at      | timestamptz | Yes      | Created timestamp      |
+
+Allowed values:
+
+```
+SCORM 1.2
+SCORM 2004
+```
+
+---
+
+# Admin Workflow Expected
+
+## Create Course
+
+Admin opens:
+
+```
+/admin/courses/create
+```
+
+Form fields:
+
+```
+Title
+Description
+Category
+Thumbnail
+Estimated Duration
+Course Type
+Featured
+Status
+```
+
+On save:
+
+Create a row in:
+
+```
+courses
+```
+
+Default:
+
+```
+status = draft
+```
+
+No SCORM package required yet.
+
+---
+
+## Edit Course
+
+Admin can update:
+
+```
+title
+description
+category
+thumbnail
+duration
+course_type
+featured
+status
+```
+
+---
+
+## Publish Course
+
+Changing:
+
+```
+status:
+draft
+      |
+      v
+published
+```
+
+makes the course visible to employees.
+
+---
+
+## Archive Course
+
+Changing:
+
+```
+status:
+published
+      |
+      v
+archived
+```
+
+removes it from normal browsing but keeps historical data.
+
+---
+
+# Future SCORM Upload Flow
+
+Not implemented yet, but design should support:
+
+```
+Admin opens course
+
+        ↓
+
+Upload SCORM ZIP
+
+        ↓
+
+Store ZIP in Cloudflare R2
+
+        ↓
+
+Create course_versions record
+
+        ↓
+
+Mark version current
+
+        ↓
+
+Employee can launch course
+```
+
+---
+
+# Important Development Rules
+
+Do NOT create:
+
+```
+lessons table
+modules table
+quiz table
+questions table
+answers table
+```
+
+SCORM owns:
+
+```
+videos
+slides
+lessons
+modules
+quizzes
+assessments
+```
+
+The LMS only manages:
+
+```
+who
+what course
+which version
+when completed
+```
+
+---
+
+This should give the AI agent enough context to build the admin pages correctly without inventing a second content system.
