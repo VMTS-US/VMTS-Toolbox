@@ -24,40 +24,44 @@ export async function sendInviteEmail({ to, employeeName, siteUrl }: SendInviteE
     return { success: false, error: 'Email service not configured (BREVO_API_KEY missing)' }
   }
 
-  const fromAddress = process.env.EMAIL_FROM || 'VMTS Learning Center <noreply@vmts.com>'
+  const fromAddress = process.env.EMAIL_FROM || 'VMTS Toolbox <noreply@vmts.com>'
   const senderMatch = fromAddress.match(/^(.*?)\s*<([^>]+)>$/)
   const sender = senderMatch
     ? { name: senderMatch[1].trim(), email: senderMatch[2].trim() }
     : { email: fromAddress.trim() }
   const loginUrl = `${siteUrl}/login`
 
-  const logoUrl = `${siteUrl}/images/logo-header.png`
+  const logoUrl = `${siteUrl}/brand/vmts-wordmark-white.png`
   const hasPublicLogoUrl = /^https:\/\/(?!localhost(?:$|[:/]))/i.test(logoUrl)
   const brandHeader = hasPublicLogoUrl
-    ? `<img src="${logoUrl}" alt="Van Marcke Trade Supply" style="height: 44px; width: auto; max-width: 100%; display: block; border: 0;" />`
+    ? `<img src="${logoUrl}" alt="Van Marcke Trade Supply" style="height: 36px; width: auto; max-width: 100%; display: block; border: 0;" />`
     : `<div style="color: white; font-size: 22px; line-height: 44px; font-weight: 700;">Van Marcke Trade Supply</div>`
 
   const htmlBody = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 520px; margin: 0 auto; padding: 32px 0;">
-      <div style="background: #00385a; padding: 24px 28px; border-radius: 12px 12px 0 0;">
-        ${brandHeader}
-      </div>
-      <div style="background: white; border: 1px solid #e4e4e7; border-top: 3px solid #009de0; padding: 32px 24px; border-radius: 0 0 12px 12px;">
-        <h2 style="color: #00385a; font-size: 18px; font-weight: 900; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px;">
-          You&rsquo;ve Been Invited!
-        </h2>
-        <p style="color: #404040; font-size: 13px; line-height: 1.6; margin: 0 0 20px 0;">
-          Hi ${employeeName},<br><br>
-          You have been invited to join the <strong>VMTS Learning Center</strong>.
-        </p>
-        <p style="color: #404040; font-size: 13px; line-height: 1.6; margin: 0 0 24px 0;">
-          The Learning Center is your home for VMTS training, including required learning, role-specific courses, and resources designed to help you build confidence and succeed in your role.
-        </p>
-        <a href="${loginUrl}" style="display: inline-block; background: #00385a; color: white; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; padding: 14px 28px; border-radius: 10px; text-decoration: none;">
-          Sign In to Learning Center &rarr;
-        </a>
-        <p style="color: #a1a1aa; font-size: 11px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f4f4f5;">
-          No password needed — just click the button above and sign in with your <strong>@vmts.com</strong> Microsoft account.
+    <div style="background: #f3f4f6; padding: 32px 16px;">
+      <div style="font-family: Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; max-width: 520px; margin: 0 auto;">
+        <div style="background: #00385a; padding: 22px 28px; border-radius: 16px 16px 0 0;">
+          ${brandHeader}
+        </div>
+        <div style="background: #ffffff; border: 1px solid #e5e7eb; border-top: 0; padding: 32px 28px; border-radius: 0 0 16px 16px;">
+          <h1 style="color: #00385a; font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0 0 12px 0;">
+            You&rsquo;re invited to the VMTS Toolbox
+          </h1>
+          <p style="color: #111827; font-size: 15px; line-height: 1.6; margin: 0 0 12px 0;">
+            Hi ${employeeName},
+          </p>
+          <p style="color: #4b5563; font-size: 15px; line-height: 1.6; margin: 0 0 24px 0;">
+            The Toolbox is where you&rsquo;ll find the everyday tools, links and resources you need at VMTS, all in one place.
+          </p>
+          <a href="${loginUrl}" style="display: inline-block; background: #009de0; color: #ffffff; font-size: 15px; font-weight: 500; padding: 12px 22px; border-radius: 10px; text-decoration: none;">
+            Sign in to the Toolbox &rarr;
+          </a>
+          <p style="color: #6b7280; font-size: 13px; line-height: 1.6; margin: 28px 0 0 0; padding-top: 18px; border-top: 1px solid #e5e7eb;">
+            No password needed. Sign in with your <strong style="color: #111827;">@vmts.com</strong> Microsoft 365 account.
+          </p>
+        </div>
+        <p style="color: #9ca3af; font-size: 12px; text-align: center; margin: 16px 0 0 0;">
+          Van Marcke Trade Supply &middot; Internal use only
         </p>
       </div>
     </div>
@@ -73,7 +77,7 @@ export async function sendInviteEmail({ to, employeeName, siteUrl }: SendInviteE
       body: JSON.stringify({
         sender,
         to: [{ email: to }],
-        subject: 'You\'ve been invited to the VMTS Learning Center',
+        subject: 'You\'ve been invited to the VMTS Toolbox',
         htmlContent: htmlBody,
       }),
     })

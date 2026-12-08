@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VMTS Toolbox
 
-## Getting Started
+A single dashboard of the tools and links every Van Marcke Trade Supply (VMTS)
+employee needs, built mainly for store/branch staff and also used by office and
+warehouse teams. Employees sign in with their VMTS Microsoft 365 account.
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19, Tailwind CSS 4, and Supabase
+(Auth with the Azure provider, plus the `profiles` table).
+
+## Project Profile
+- Purpose and users: Internal dashboard of tools and links for VMTS branch, warehouse and office employees.
+- Applications and shared packages: Single Next.js app (`src/`).
+- Hosting and deployment: Netlify (`netlify.toml`).
+- Data source and storage: Supabase Postgres (`profiles`). Tool links are defined in code (`src/lib/tools.ts`).
+- Authentication and authorization: Microsoft 365 (Azure) single sign-on through Supabase OAuth. `profiles.role` = `admin` grants `/admin`. Archived, disabled and pending accounts are blocked in `src/proxy.ts`, including users already signed in. To cut someone off right away, use Disable on `/admin/users`. Disabling them in Microsoft 365 only stops new sign-ins.
+- External integrations: Microsoft Graph (`/me` profile fields at sign-in), Brevo (invite emails).
+- Device/browser targets: Current desktop and mobile browsers.
+- Environment variables: see below.
+- Approved exceptions to VMTS standards: Supabase (inherited from the original project).
+
+## Environment variables
+
+Put these in `.env.local` for local development, and in the Netlify site settings for deploys.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anon (public) key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only key used for profile provisioning and user admin |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical site URL for OAuth redirects and invite emails (falls back to Netlify's `URL`, then to the request host) |
+| `BREVO_API_KEY` | Optional | Sends invite emails; if it is not set, invites are created without an email |
+| `EMAIL_FROM` | Optional | Invite sender, e.g. `VMTS Toolbox <noreply@vmts.com>` |
+
+The Azure (Microsoft) provider, its client ID and secret, and the allowed redirect URLs
+(`<site>/auth/callback`) are set up in the Supabase dashboard, not in this repo.
+
+## Setting up a new Supabase project
+
+1. **Create the project** in Supabase.
+2. **Create the tables:** open SQL Editor, paste in [`supabase/setup/toolbox_schema.sql`](supabase/setup/toolbox_schema.sql), and run it.
+3. **Copy the API keys** (Project Settings → API) into `.env.local`:
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (anon/public key) and `SUPABASE_SERVICE_ROLE_KEY` (service_role key; keep it secret).
+4. **Point Microsoft at the new project.** In Azure Portal → Microsoft Entra ID → App registrations, open the
+   app used for sign-in (or create one). Under Authentication, add the redirect URI
+   `https://<project-ref>.supabase.co/auth/v1/callback`. The app needs the delegated Microsoft Graph
+   permission `User.Read`. Under Certificates & secrets, copy an existing client secret value or create a new one.
+5. **Turn on the Azure provider in Supabase.** Go to Authentication → Sign In / Providers → Azure, enable it, and enter
+   the app's Application (client) ID, the client secret, and the Azure Tenant URL
+   `https://login.microsoftonline.com/<directory-tenant-id>`. Using your tenant here, rather than `common`,
+   limits sign-in to VMTS accounts.
+6. **Set the redirect URLs.** Under Authentication → URL Configuration, set **Site URL** to the production URL. Under
+   **Redirect URLs**, add `http://localhost:3000/auth/callback` and `https://<production-domain>/auth/callback`.
+7. **Make yourself an admin.** Sign in once so your profile is created, then run this in the SQL Editor:
+   ```sql
+   update public.profiles set role = 'admin' where lower(email) = lower('you@vmts.com');
+   ```
+   After that, you can manage other users' roles from `/admin/users`.
+
+## Running locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To sign in locally, `http://localhost:3000/auth/callback` must be in Supabase's allowed redirect URLs.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other scripts: `npm run build`, `npm run lint`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Structure
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app/(login)/`: sign-in page (Microsoft SSO)
+- `src/app/auth/callback/`: OAuth code exchange, Microsoft Graph profile sync, profile provisioning
+- `src/app/(main)/`: authenticated dashboard and profile
+- `src/app/admin/`: admin-only overview and user management
+- `src/components/ui/`: shared building blocks (buttons, badges, cards, dialogs, page header)
+- `src/lib/tools.ts`: the tool list and the department/job-title rules for who sees what
+- `src/proxy.ts`: auth redirects, account-status blocking, admin route guard

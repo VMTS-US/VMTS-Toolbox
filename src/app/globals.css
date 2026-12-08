@@ -1,46 +1,110 @@
 @import "tailwindcss";
 
+/* VMTS design tokens (see VMTS-DESIGN-SYSTEM.md) */
+@theme {
+  --color-vmts-primary: #00385a;
+  --color-vmts-accent: #009de0;
+  --color-vmts-background: #f3f4f6;
+  --color-vmts-surface: #ffffff;
+  --color-vmts-border: #e5e7eb;
+  --color-vmts-text: #111827;
+  --color-vmts-text-muted: #6b7280;
+
+  /* Soft, navy-tinted elevation */
+  --shadow-card: 0 1px 2px rgb(0 56 90 / 0.04), 0 1px 3px rgb(0 56 90 / 0.06);
+  --shadow-card-hover: 0 2px 4px -1px rgb(0 56 90 / 0.06), 0 8px 20px -4px rgb(0 56 90 / 0.14);
+  --shadow-pop: 0 16px 40px -8px rgb(0 56 90 / 0.28), 0 4px 12px -4px rgb(0 56 90 / 0.12);
+}
+
 @theme inline {
-  --color-primary-blue: #009de0;
-  --color-deep-navy: #00385a;
-  --color-error-red: #ef615b;
-  --shadow-strong: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --font-sans: var(--font-roboto), "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 :root {
-  --background: #fafafa;
-  --foreground: #00385a;
-  --card: #ffffff;
-  --card-foreground: #00385a;
-  --primary: #009de0;
-  --primary-foreground: #ffffff;
-  --secondary: #e2e8f0;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #009de0;
+  --vmts-primary: #00385a;
+  --vmts-accent: #009de0;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--color-vmts-background);
+  color: var(--color-vmts-text);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--vmts-accent) 22%, transparent);
+}
+
+@layer components {
+  /* Navy brand panel: faint dot grid with a soft accent-blue glow in the corner (login) */
+  .vmts-dot-grid {
+    background-image:
+      radial-gradient(ellipse 60% 50% at 0% 0%, color-mix(in srgb, var(--vmts-accent) 22%, transparent), transparent 70%),
+      radial-gradient(color-mix(in srgb, white 9%, transparent) 1px, transparent 1px);
+    background-size: 100% 100%, 22px 22px;
+  }
+
+  /* App-icon style square for tools and avatars: accent to navy */
+  .vmts-brand-gradient {
+    background-image: linear-gradient(135deg, var(--vmts-accent), var(--vmts-primary));
+  }
+
+  /* Native <dialog> backdrop (components/ui/Dialog) */
+  .vmts-dialog::backdrop {
+    background: rgb(0 30 48 / 0.45);
+    backdrop-filter: blur(2px);
+  }
+  .vmts-dialog[open] {
+    animation: vmts-dialog-in 0.16s ease-out;
+  }
+
+  /* ---- Easter egg: seahorse dash in the top bar (components/easter-eggs/SeahorseDash) ---- */
+  /* Movement is animated from script; these only set the look. */
+  .vmts-bubble {
+    position: absolute;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.55);
+    background: radial-gradient(
+      circle at 32% 28%,
+      rgb(255 255 255 / 0.95) 0 14%,
+      rgb(255 255 255 / 0.22) 26%,
+      color-mix(in srgb, var(--vmts-accent) 14%, transparent) 62%,
+      rgb(255 255 255 / 0.08) 100%
+    );
+    box-shadow: 0 0 4px color-mix(in srgb, var(--vmts-accent) 30%, transparent);
+    pointer-events: none;
+  }
+
+  /* ---- Easter egg: fix the leak (components/easter-eggs/LeakGame) ---- */
+  .vmts-drop {
+    border-radius: 0 50% 50% 50%;
+    transform: rotate(45deg);
+  }
+  .vmts-pop {
+    animation: vmts-pop 0.45s ease-out forwards;
+  }
+  .vmts-splash {
+    animation: vmts-splash 0.5s ease-out forwards;
+  }
+  .vmts-puddle {
+    transition: height 0.35s ease-out;
+  }
+}
+
+@keyframes vmts-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vmts-pop {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+  to { opacity: 0; transform: translate(-50%, -90%) scale(1.25); }
+}
+@keyframes vmts-splash {
+  from { opacity: 0.9; transform: translateX(-50%) scaleX(0.3); }
+  to { opacity: 0; transform: translateX(-50%) scaleX(1.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vmts-dialog[open] {
+    animation: none;
+  }
 }
