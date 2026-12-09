@@ -2,7 +2,7 @@ import { BriefcaseIcon, BuildingsIcon, MapPinIcon } from "@phosphor-icons/react/
 import ToolBrowser from "@/components/tools/ToolBrowser";
 import { getCurrentUser } from "@/lib/current-user";
 import { TIME_ZONE } from "@/lib/format";
-import { getToolsForPerson } from "@/lib/tools";
+import { getDashboard, ToolsSetupError, type Dashboard } from "@/server/tools";
 
 function getGreeting(now: Date) {
   const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "numeric", hourCycle: "h23" }).format(now));
@@ -13,7 +13,18 @@ function getGreeting(now: Date) {
 
 export default async function Home() {
   const { profile, firstName, isAdmin } = await getCurrentUser();
-  const tools = getToolsForPerson(profile, { isAdmin });
+  let dashboard: Dashboard = { tools: [], favoriteIds: [], recentIds: [] };
+  let loadError: string | undefined;
+  if (profile) {
+    try {
+      dashboard = await getDashboard(profile, { isAdmin });
+    } catch (error) {
+      loadError =
+        error instanceof ToolsSetupError && isAdmin
+          ? error.message
+          : "Your tools couldn't be loaded right now. Refresh the page, or contact the IT Helpdesk if it keeps happening.";
+    }
+  }
   const now = new Date();
 
   const details = [
@@ -24,7 +35,10 @@ export default async function Home() {
 
   return (
     <ToolBrowser
-      tools={tools}
+      tools={dashboard.tools}
+      favoriteIds={dashboard.favoriteIds}
+      recentIds={dashboard.recentIds}
+      loadError={loadError}
       eyebrow={new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, weekday: "long", month: "long", day: "numeric" }).format(now)}
       title={`${getGreeting(now)}, ${firstName}`}
       description={

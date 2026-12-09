@@ -13,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <AppShell>
-      <PageHeader title="Admin" description="Manage who can use the VMTS Toolbox." tabs={<AdminTabs />} />
+      <PageHeader title="Admin" description="Manage the tools, requests and people in the VMTS Toolbox." tabs={<AdminTabs />} />
       {children}
     </AppShell>
   );

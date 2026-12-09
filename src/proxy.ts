@@ -98,10 +98,11 @@ export const config = {
      * Match all request paths except for the ones starting with:
      * - _next/static (static files)
      * - _next/image (image optimization files)
-     * - favicon.ico, icon.png, apple-icon.png (browser icons)
+     * - favicon.ico, icon.png, apple-icon.png, icons/ (browser and install icons)
+     * - manifest.webmanifest (browsers fetch it without the sign-in cookie)
      * - image files
      */
-    '/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|icons/|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 }
 

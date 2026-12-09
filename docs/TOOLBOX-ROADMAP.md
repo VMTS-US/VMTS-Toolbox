@@ -1,6 +1,6 @@
 # VMTS Toolbox: roadmap and decisions
 
-Last updated: 2026-12-09. Status: planning. Nothing in this file has been built yet.
+Last updated: 2026-12-09. Status: the tools database, admin pages, favorites, recently used, request access, tool status and phone install are built on the `tools-admin` branch. The network check and the open questions below are still to do.
 
 Related: [TOOLS-HTTPS-PLAN.md](TOOLS-HTTPS-PLAN.md), the IT project to put every internal tool behind https.
 
@@ -107,6 +107,8 @@ everything else normally.
       will both stay?
 
 ## Recommended order
+
+Steps 1 and 2 are built; 3 and 4 are still to do.
 
 1. Tools table, admin page, the real tool list, quick links row, and tool status.
 2. Favorites, Recently used, and Request access.

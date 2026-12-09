@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Roboto } from "next/font/google";
 import "./globals.css";
 
@@ -15,6 +15,12 @@ export const metadata: Metadata = {
   },
   description: "Tools and links for Van Marcke Trade Supply employees.",
   keywords: ["VMTS", "Van Marcke Trade Supply", "Toolbox", "Plumbing Supply"],
+  // iPhone "Add to Home Screen": open full screen with the Toolbox name.
+  appleWebApp: { capable: true, title: "Toolbox", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#00385a",
 };
 
 export default function RootLayout({

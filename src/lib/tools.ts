@@ -1,147 +1,249 @@
 /**
- * Toolbox tool registry and visibility rules.
+ * Toolbox tools and quick links: types, visibility rules and input checks.
+ * Pure functions only (no database access), so they work on the server and in tests.
  *
- * Visibility model:
- *   - A tool with no `audience` is for everyone.
- *   - A tool with an `audience` is shown only to people whose profile matches it:
- *     their department is in `departments`, OR their job title is in `jobTitles`.
- *   - Matching is case-insensitive and ignores extra spaces. Department and job title
- *     come from Microsoft 365 (Entra ID) and are refreshed on every sign-in.
- *   - Admins see every tool (restricted ones are labelled) so they can check the setup.
- *   - Filtering runs on the server: people never receive tools they can't see.
- *
- * Planned: move this list into a Supabase table managed from /admin, and add
- * `locations` (store/branch) to `ToolAudience`.
+ * Visibility:
+ *   - `audience_departments` empty  -> everyone sees it.
+ *   - otherwise only people whose Microsoft 365 department is in the list
+ *     (case-insensitive, extra spaces ignored).
+ *   - Admins see every tool that isn't retired, with a label saying who it's for.
+ *   - Retired tools never show on the dashboard (they stay in /admin/tools to restore).
+ * Filtering runs on the server, so people never receive tools they can't see.
  */
 
-/** Icon keys map to Phosphor icons in src/components/tools/ToolBrowser.tsx. */
-export type ToolIconKey =
-  | "house"
-  | "id-badge"
-  | "book"
-  | "headset"
-  | "search"
-  | "storefront";
+export const TOOL_ICON_KEYS = [
+  "wrench",
+  "house",
+  "id-badge",
+  "book",
+  "headset",
+  "address-book",
+  "kanban",
+  "receipt",
+  "calculator",
+  "clipboard-text",
+  "calendar",
+  "chart-line",
+  "megaphone",
+  "buildings",
+  "file-x",
+  "truck",
+  "shopping-cart",
+  "tag",
+  "currency-dollar",
+  "key",
+  "user-gear",
+  "siren",
+  "robot",
+  "file-text",
+  "list-checks",
+  "cube",
+  "map-pin",
+  "heartbeat",
+  "download",
+  "storefront",
+  "magnifying-glass",
+  "link",
+] as const;
+export type ToolIconKey = (typeof TOOL_ICON_KEYS)[number];
 
-export type ToolCategory = "Company" | "Branch Operations" | "IT & Support";
+export const TOOL_KINDS = ["tool", "link"] as const;
+export type ToolKind = (typeof TOOL_KINDS)[number];
 
-export interface ToolAudience {
-  departments?: string[];
-  jobTitles?: string[];
+export const TOOL_STATUSES = ["live", "coming_soon", "retired"] as const;
+export type ToolStatus = (typeof TOOL_STATUSES)[number];
+
+export const TOOL_STATUS_LABELS: Record<ToolStatus, string> = {
+  live: "Live",
+  coming_soon: "Coming soon",
+  retired: "Retired",
+};
+
+/** Section that always comes first on the dashboard. */
+export const EVERYONE_SECTION = "Everyone";
+
+/** A row of the `tools` table. */
+export interface ToolRecord {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  url: string | null;
+  kind: ToolKind;
+  section: string;
+  icon: string;
+  status: ToolStatus;
+  network_only: boolean;
+  audience_departments: string[];
+  sort_order: number;
+  revision: number;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface Tool {
+/** A tool as sent to someone's dashboard. */
+export interface DashboardTool {
   id: string;
   name: string;
   description: string;
-  category: ToolCategory;
+  url: string | null;
+  kind: ToolKind;
+  section: string;
   icon: ToolIconKey;
-  /** Omit for tools that are not available yet; they render as "Coming soon". */
-  href?: string;
-  /** Opens in a new tab (anything outside the Toolbox). */
-  external?: boolean;
-  /** Short caveat shown on the tile, e.g. network requirements. */
-  note?: string;
-  /** Omit to show the tool to everyone. */
-  audience?: ToolAudience;
-}
-
-/** A tool as sent to the dashboard, with a label describing who can see it (admins only). */
-export interface VisibleTool extends Tool {
+  status: Exclude<ToolStatus, "retired">;
+  networkOnly: boolean;
+  /** Admins only: who the tool is limited to. */
   restrictedTo?: string;
 }
 
-/** Display order of the sections on the dashboard. */
-export const TOOL_CATEGORIES: ToolCategory[] = ["Company", "Branch Operations", "IT & Support"];
+export function isToolIconKey(value: string): value is ToolIconKey {
+  return (TOOL_ICON_KEYS as readonly string[]).includes(value);
+}
 
-export const TOOLS: Tool[] = [
-  {
-    id: "the-reef",
-    name: "The REEF",
-    description: "Company intranet: news, announcements and team sites.",
-    category: "Company",
-    icon: "house",
-    href: "https://vanmarckegroup.sharepoint.com/sites/TheREEF",
-    external: true,
-  },
-  {
-    id: "hr-portal",
-    name: "HR Portal",
-    description: "Pay, time off, benefits and HR contacts.",
-    category: "Company",
-    icon: "id-badge",
-    href: "https://vanmarckegroup.sharepoint.com/sites/TheREEF/SitePages/Human-Resources.aspx?csf=1&web=1&e=g0wq8j",
-    external: true,
-  },
-  {
-    id: "employee-handbook",
-    name: "Employee Handbook",
-    description: "Company policies and expectations (PDF).",
-    category: "Company",
-    icon: "book",
-    href: "https://vanmarckegroup.sharepoint.com/:b:/r/sites/IntranetTest/SiteAssets/Employee%20Handbook%202023.pdf?csf=1&web=1&e=gszn6W",
-    external: true,
-  },
-  {
-    id: "product-lookup",
-    name: "Product Lookup",
-    description: "Search products, pricing and availability across branches.",
-    category: "Branch Operations",
-    icon: "search",
-  },
-  {
-    id: "store-resources",
-    name: "Store Resources",
-    description: "Branch procedures, forms and counter references.",
-    category: "Branch Operations",
-    icon: "storefront",
-  },
-  {
-    id: "it-dashboard",
-    name: "IT Dashboard",
-    description: "Submit and track IT help requests.",
-    category: "IT & Support",
-    icon: "headset",
-    href: "http://10.200.100.77:3000/it-helpdesk.html",
-    external: true,
-    note: "Company network or VPN only",
-  },
-];
-
-function normalize(value: string | null | undefined): string {
+export function normalizeLabel(value: string | null | undefined): string {
   return (value || "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-function describeAudience(audience: ToolAudience): string {
-  return [...(audience.departments || []), ...(audience.jobTitles || [])].join(", ");
-}
-
-/** Does this person match the tool's audience? Tools without an audience match everyone. */
+/** Does this person's department match the tool's audience? An empty audience matches everyone. */
 export function canSeeTool(
-  tool: Tool,
-  person: { department?: string | null; job_title?: string | null }
+  tool: Pick<ToolRecord, "audience_departments">,
+  person: { department?: string | null } | null
 ): boolean {
-  const { audience } = tool;
-  if (!audience) return true;
-
-  const department = normalize(person.department);
-  const jobTitle = normalize(person.job_title);
-
-  const departmentMatch = !!department && (audience.departments || []).some((d) => normalize(d) === department);
-  const jobTitleMatch = !!jobTitle && (audience.jobTitles || []).some((t) => normalize(t) === jobTitle);
-
-  return departmentMatch || jobTitleMatch;
+  if (tool.audience_departments.length === 0) return true;
+  const department = normalizeLabel(person?.department);
+  return !!department && tool.audience_departments.some((d) => normalizeLabel(d) === department);
 }
 
-/** The tools this person should see on their dashboard. */
+/** Sections in dashboard order: "Everyone" first, then A–Z. */
+export function compareSections(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a === EVERYONE_SECTION) return -1;
+  if (b === EVERYONE_SECTION) return 1;
+  return a.localeCompare(b);
+}
+
+/** Tools in display order: by section, then the admin's order, then name. */
+export function compareTools(
+  a: Pick<ToolRecord, "section" | "sort_order" | "name">,
+  b: Pick<ToolRecord, "section" | "sort_order" | "name">
+): number {
+  return compareSections(a.section, b.section) || a.sort_order - b.sort_order || a.name.localeCompare(b.name);
+}
+
+/** The tools and quick links this person should see, in display order. */
 export function getToolsForPerson(
-  person: { department?: string | null; job_title?: string | null } | null,
+  tools: ToolRecord[],
+  person: { department?: string | null } | null,
   options: { isAdmin?: boolean } = {}
-): VisibleTool[] {
-  if (options.isAdmin) {
-    return TOOLS.map((tool) =>
-      tool.audience ? { ...tool, restrictedTo: describeAudience(tool.audience) } : tool
-    );
+): DashboardTool[] {
+  return tools
+    .filter((tool) => tool.status !== "retired")
+    .filter((tool) => options.isAdmin || canSeeTool(tool, person))
+    .sort(compareTools)
+    .map((tool) => ({
+      id: tool.id,
+      name: tool.name,
+      description: tool.description,
+      url: tool.status === "live" ? tool.url : null,
+      kind: tool.kind,
+      section: tool.section,
+      icon: isToolIconKey(tool.icon) ? tool.icon : "wrench",
+      status: tool.status as DashboardTool["status"],
+      networkOnly: tool.network_only,
+      ...(options.isAdmin && tool.audience_departments.length > 0
+        ? { restrictedTo: tool.audience_departments.join(", ") }
+        : {}),
+    }));
+}
+
+// ---------------------------------------------------------------------------
+// Admin input
+// ---------------------------------------------------------------------------
+
+export interface ToolInput {
+  name: string;
+  description: string;
+  url: string;
+  kind: ToolKind;
+  section: string;
+  icon: string;
+  status: ToolStatus;
+  networkOnly: boolean;
+  /** Empty = everyone. */
+  departments: string[];
+}
+
+export type ToolInputErrors = Partial<Record<keyof ToolInput, string>>;
+
+const clean = (value: unknown) => (typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "");
+
+/**
+ * Check and tidy a tool from the admin form. Runs on the server for every save
+ * (the form's own checks are only a convenience).
+ */
+export function validateToolInput(raw: unknown): { value?: ToolInput; errors: ToolInputErrors } {
+  const input = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const errors: ToolInputErrors = {};
+
+  const name = clean(input.name);
+  const description = typeof input.description === "string" ? input.description.trim() : "";
+  const url = typeof input.url === "string" ? input.url.trim() : "";
+  const kind = input.kind as ToolKind;
+  const section = clean(input.section);
+  const icon = typeof input.icon === "string" ? input.icon : "";
+  const status = input.status as ToolStatus;
+  const networkOnly = input.networkOnly === true;
+  // Tidy, drop blanks and duplicates (keeping the first spelling).
+  const departments: string[] = [];
+  for (const dept of Array.isArray(input.departments) ? input.departments.map(clean) : []) {
+    if (dept && !departments.some((d) => normalizeLabel(d) === normalizeLabel(dept))) departments.push(dept);
   }
-  return TOOLS.filter((tool) => canSeeTool(tool, person || {}));
+
+  if (!name) errors.name = "Enter a name.";
+  else if (name.length > 80) errors.name = "Keep the name under 80 characters.";
+
+  if (description.length > 200) errors.description = "Keep the description under 200 characters.";
+
+  if (url) {
+    let parsed: URL | null = null;
+    try {
+      parsed = new URL(url);
+    } catch {
+      parsed = null;
+    }
+    if (!parsed || !["http:", "https:"].includes(parsed.protocol)) {
+      errors.url = "Enter a full web address starting with http:// or https://";
+    } else if (url.length > 2000) {
+      errors.url = "That address is too long.";
+    }
+  } else if (status === "live") {
+    errors.url = "A live tool needs a web address. Or set it to Coming soon.";
+  }
+
+  if (!TOOL_KINDS.includes(kind)) errors.kind = "Choose tool or quick link.";
+  if (!section) errors.section = "Enter a section.";
+  else if (section.length > 60) errors.section = "Keep the section under 60 characters.";
+  if (!isToolIconKey(icon)) errors.icon = "Choose an icon.";
+  if (!TOOL_STATUSES.includes(status)) errors.status = "Choose a status.";
+  if (departments.length > 50 || departments.some((d) => d.length > 100)) {
+    errors.departments = "Too many departments, or one is too long.";
+  }
+
+  if (Object.keys(errors).length > 0) return { errors };
+  return {
+    value: { name, description, url, kind, section, icon, status, networkOnly, departments },
+    errors,
+  };
+}
+
+/** URL-safe key from a name, e.g. "PO Deletion" -> "po-deletion". */
+export function slugify(name: string): string {
+  return (
+    name
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "tool"
+  );
 }

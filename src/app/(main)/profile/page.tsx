@@ -16,12 +16,15 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import PageHeader, { pageContainer } from "@/components/ui/PageHeader";
 import { getCurrentUser } from "@/lib/current-user";
 import { getToolsForPerson } from "@/lib/tools";
+import { listTools } from "@/server/tools";
 
 export const metadata = { title: "My Profile" };
 
 export default async function ProfilePage() {
   const { profile, displayName, email, isAdmin } = await getCurrentUser();
-  const toolCount = getToolsForPerson(profile, { isAdmin }).filter((tool) => tool.href).length;
+  const toolCount = await listTools()
+    .then((tools) => getToolsForPerson(tools, profile, { isAdmin }).filter((tool) => tool.kind === "tool" && tool.url).length)
+    .catch(() => null);
 
   const facts = [
     { icon: EnvelopeSimpleIcon, label: "Email", value: email },
@@ -70,8 +73,8 @@ export default async function ProfilePage() {
             <span className="flex size-10 items-center justify-center rounded-xl vmts-brand-gradient text-white">
               <SquaresFourIcon size={20} weight="duotone" aria-hidden />
             </span>
-            <p className="mt-4 text-3xl font-medium tabular-nums tracking-tight text-vmts-primary">{toolCount}</p>
-            <p className="text-sm text-vmts-text-muted">tools available to you</p>
+            <p className="mt-4 text-3xl font-medium tabular-nums tracking-tight text-vmts-primary">{toolCount ?? "–"}</p>
+            <p className="text-sm text-vmts-text-muted">{toolCount === 1 ? "tool available to you" : "tools available to you"}</p>
             <Link
               href="/"
               className="mt-4 inline-flex items-center gap-1.5 rounded text-sm font-medium text-vmts-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent"
