@@ -12,7 +12,7 @@ import {
   UserCircleIcon,
 } from "@phosphor-icons/react";
 import { logout } from "@/app/(login)/actions";
-import SeahorseDash, { type DashStart } from "@/components/easter-eggs/SeahorseDash";
+import BrandMotion, { type MotionStart } from "@/components/p-trap/BrandMotion";
 import { getInitials } from "@/lib/format";
 
 interface TopBarProps {
@@ -22,7 +22,7 @@ interface TopBarProps {
   isAdmin: boolean;
 }
 
-// Easter egg: 5 quick clicks on the logo or "Toolbox" -> the seahorse swims along this bar.
+// 5 quick clicks on the logo or "Toolbox" play the brand motion (components/p-trap) along this bar.
 const EGG_CLICKS = 5;
 const EGG_WINDOW_MS = 2000;
 // Where the seahorse sits inside the wordmark image, as a fraction of its width and height.
@@ -49,7 +49,7 @@ export default function TopBar({ displayName, email, jobTitle, isAdmin }: TopBar
   const headerRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
   const logoClicks = useRef<number[]>([]);
-  const [dash, setDash] = useState<DashStart | null>(null);
+  const [dash, setDash] = useState<MotionStart | null>(null);
   const endDash = useCallback(() => setDash(null), []);
 
   const onLogoClick = () => {
@@ -95,9 +95,9 @@ export default function TopBar({ displayName, email, jobTitle, isAdmin }: TopBar
 
   return (
     <header ref={headerRef} className="sticky top-0 z-40 bg-vmts-primary text-white">
-      {/* Easter egg layer: behind the bar's content, can't be clicked, clipped to the bar */}
+      {/* Brand motion layer: behind the bar's content, can't be clicked, clipped to the bar */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        {dash && <SeahorseDash start={dash} onDone={endDash} />}
+        {dash && <BrandMotion start={dash} onDone={endDash} />}
       </div>
 
       <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-8 px-4 sm:px-6 lg:px-8">

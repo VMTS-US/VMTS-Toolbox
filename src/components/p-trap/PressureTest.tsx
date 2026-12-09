@@ -4,15 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DropIcon, TrophyIcon, WarningIcon, WrenchIcon, XIcon } from "@phosphor-icons/react";
 
-// Hidden game: type "righty tighty lefty loosey" in the dashboard tool search and press Enter.
-// Loaded on demand (see ToolBrowser), so it isn't part of the normal page download.
+// Opened from the dashboard search (see ToolBrowser). Loaded on demand, so it isn't part of the
+// normal page download.
 // Click each drip before it hits the floor. Fix GOAL drips to win; let MAX_MISSES through and it floods.
 // Nothing is sent anywhere. The only thing saved is your best time, in this browser.
 
 const GOAL = 25;
 const MAX_MISSES = 5;
 const DRIP_START_Y = 92; // px, bottom edge of the pipe
-const BEST_TIME_KEY = "vmts-toolbox-leak-best";
+const BEST_TIME_KEY = "vmts-toolbox-pt-best";
 
 type Phase = "intro" | "playing" | "won" | "lost";
 interface Drip {
@@ -69,7 +69,7 @@ function readBestTime(): number | null {
   }
 }
 
-export default function LeakGame({ onClose }: { onClose: () => void }) {
+export default function PressureTest({ onClose }: { onClose: () => void }) {
   const [phase, setPhase] = useState<Phase>("intro");
   const [view, setView] = useState<View>(() => snapshot(newGame()));
   const [bestTime, setBestTime] = useState<number | null>(readBestTime);
@@ -200,7 +200,7 @@ export default function LeakGame({ onClose }: { onClose: () => void }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="leak-game-title"
+      aria-labelledby="pressure-test-title"
       onPointerMove={moveWrench}
       onPointerDown={() => swingWrench(true)}
       onPointerUp={() => swingWrench(false)}
@@ -209,7 +209,7 @@ export default function LeakGame({ onClose }: { onClose: () => void }) {
     >
       {/* Scoreboard */}
       <div className="relative z-10 flex h-14 items-center gap-3 border-b border-vmts-border bg-white px-4 sm:gap-6 sm:px-6">
-        <h2 id="leak-game-title" className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[15px] font-semibold text-vmts-primary">
+        <h2 id="pressure-test-title" className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[15px] font-semibold text-vmts-primary">
           <WrenchIcon size={20} aria-hidden className="text-vmts-accent" />
           Fix the leak
         </h2>

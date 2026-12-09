@@ -18,15 +18,25 @@ import type { Icon } from "@phosphor-icons/react";
 import PageHeader, { pageContainer } from "@/components/ui/PageHeader";
 import { TOOL_CATEGORIES, type ToolCategory, type ToolIconKey, type VisibleTool } from "@/lib/tools";
 
-// Hidden game, only for people who are told about it: type the phrase in search and press Enter.
-// Capitals, commas and extra spaces don't matter. The game's code only downloads when it's opened.
-const SECRET_PHRASE = "righty tighty lefty loosey";
-const LeakGame = dynamic(() => import("@/components/easter-eggs/LeakGame"), { ssr: false });
+// components/p-trap: a search that matches this SHA-256 (after normalize) opens PressureTest.
+// Only the hash is stored, so the phrase itself never appears in the code or the browser bundle.
+// Capitals, commas and extra spaces don't matter. PressureTest only downloads when it's opened.
+const TRAP_HASH = "22a7483185eb57c815bdda4faf4ffe62140221e6fdc3c421ccd9ed9c91055644";
+const PressureTest = dynamic(() => import("@/components/p-trap/PressureTest"), { ssr: false });
 const normalize = (text: string) =>
   text
     .toLowerCase()
     .replace(/[^a-z]+/g, " ")
     .trim();
+
+async function matchesTrap(text: string): Promise<boolean> {
+  const value = normalize(text);
+  // crypto.subtle needs https or localhost; anywhere else the feature just stays off.
+  if (!value || !globalThis.crypto?.subtle) return false;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  return hex === TRAP_HASH;
+}
 
 const ICONS: Record<ToolIconKey, Icon> = {
   house: HouseLineIcon,
@@ -166,9 +176,13 @@ export default function ToolBrowser({
         onChange={(event) => setQuery(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Escape") setQuery("");
-          if (event.key === "Enter" && normalize(query) === SECRET_PHRASE) {
-            setQuery("");
-            setGameOpen(true);
+          if (event.key === "Enter") {
+            const typed = query;
+            void matchesTrap(typed).then((match) => {
+              if (!match) return;
+              setQuery((current) => (current === typed ? "" : current));
+              setGameOpen(true);
+            });
           }
         }}
         placeholder="Search tools"
@@ -212,7 +226,7 @@ export default function ToolBrowser({
       <PageHeader eyebrow={eyebrow} title={title} description={description} actions={search} />
 
       <main className={`${pageContainer} space-y-8 py-8`}>
-        {gameOpen && <LeakGame onClose={closeGame} />}
+        {gameOpen && <PressureTest onClose={closeGame} />}
 
         {categories.length > 1 && (
           <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">

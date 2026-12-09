@@ -3,14 +3,14 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 
-// Easter egg: 5 quick clicks on the logo / "Toolbox" in the top bar.
+// Started from the top bar (see TopBar).
 // A seahorse slips out from behind the logo's seahorse and swims off to the right in one smooth motion,
 // with a gentle bob and a light trail of bubbles. It plays inside the bar only, behind its content
 // (so it starts hidden behind the logo), and can't be clicked.
 //
 // Motion is driven frame by frame so the bubbles are released exactly where the seahorse is.
 
-export interface DashStart {
+export interface MotionStart {
   x: number; // the logo's seahorse, px from the bar's left edge
   y: number; // ... and from its top edge
   barWidth: number;
@@ -50,7 +50,7 @@ function addBubble(layer: HTMLElement, x: number, y: number) {
     .addEventListener("finish", () => bubble.remove());
 }
 
-export default function SeahorseDash({ start, onDone }: { start: DashStart; onDone: () => void }) {
+export default function BrandMotion({ start, onDone }: { start: MotionStart; onDone: () => void }) {
   const bubblesRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 

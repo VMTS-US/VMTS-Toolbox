@@ -57,7 +57,7 @@ body {
     animation: vmts-dialog-in 0.16s ease-out;
   }
 
-  /* ---- Easter egg: seahorse dash in the top bar (components/easter-eggs/SeahorseDash) ---- */
+  /* ---- Brand motion in the top bar (components/p-trap/BrandMotion) ---- */
   /* Movement is animated from script; these only set the look. */
   .vmts-bubble {
     position: absolute;
@@ -74,7 +74,7 @@ body {
     pointer-events: none;
   }
 
-  /* ---- Easter egg: fix the leak (components/easter-eggs/LeakGame) ---- */
+  /* ---- Pressure test (components/p-trap/PressureTest) ---- */
   .vmts-drop {
     border-radius: 0 50% 50% 50%;
     transform: rotate(45deg);
