@@ -44,9 +44,12 @@ export default function Dialog({
         if (event.target === ref.current) onClose(); // click on the backdrop
       }}
       aria-labelledby="dialog-title"
-      className={`vmts-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] rounded-2xl border border-vmts-border bg-white p-0 text-vmts-text shadow-pop open:flex open:flex-col ${size === "lg" ? "max-w-2xl" : "max-w-md"}`}
+      // Phones: a sheet pinned to the bottom edge, full width. Larger screens: a centered card.
+      className={`vmts-dialog mx-0 mb-0 mt-auto max-h-[calc(100dvh-1rem)] w-full max-w-none rounded-t-2xl border border-vmts-border bg-white p-0 text-vmts-text shadow-pop open:flex open:flex-col sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[calc(100%-2rem)] sm:rounded-2xl ${size === "lg" ? "sm:max-w-2xl" : "sm:max-w-md"}`}
     >
-      <div className="flex shrink-0 items-start justify-between gap-4 px-6 pt-6">
+      {/* Grab handle so the sheet reads as one on phones */}
+      <span aria-hidden className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-vmts-border sm:hidden" />
+      <div className="flex shrink-0 items-start justify-between gap-4 px-5 pt-4 sm:px-6 sm:pt-6">
         <div>
           <h2 id="dialog-title" className="text-lg font-bold text-vmts-primary">
             {title}
@@ -57,13 +60,13 @@ export default function Dialog({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="-mr-2 -mt-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-vmts-text-muted hover:bg-vmts-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent"
+          className="-mr-2 -mt-1 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-vmts-text-muted hover:bg-vmts-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent"
         >
           <XIcon size={18} aria-hidden />
         </button>
       </div>
-      {children && <div className="min-h-0 overflow-y-auto px-6 pb-1 pt-5">{children}</div>}
-      {footer && <div className="mt-6 flex shrink-0 flex-col-reverse gap-2 border-t border-vmts-border bg-vmts-background/50 px-6 py-4 sm:flex-row sm:justify-end">{footer}</div>}
+      {children && <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-1 pt-5 sm:px-6">{children}</div>}
+      {footer && <div className="mt-6 flex shrink-0 flex-col-reverse gap-2 border-t border-vmts-border bg-vmts-background/50 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:rounded-b-2xl sm:px-6 sm:pb-4 [&>*]:w-full sm:[&>*]:w-auto">{footer}</div>}
     </dialog>
   );
 }

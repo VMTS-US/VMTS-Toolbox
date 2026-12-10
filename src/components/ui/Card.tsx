@@ -1,5 +1,5 @@
 export function Card({ className = "", children }: { className?: string; children: React.ReactNode }) {
-  return <section className={`rounded-xl border border-vmts-border bg-white shadow-card ${className}`}>{children}</section>;
+  return <section className={`rounded-2xl border border-vmts-border bg-white shadow-card ${className}`}>{children}</section>;
 }
 
 export function CardHeader({
@@ -14,9 +14,9 @@ export function CardHeader({
   id?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-vmts-border px-5 py-4">
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-vmts-border px-5 py-4">
       <div className="min-w-0">
-        <h2 id={id} className="text-[15px] font-bold text-vmts-primary">
+        <h2 id={id} className="text-base font-semibold text-vmts-primary">
           {title}
         </h2>
         {description && <p className="mt-0.5 text-sm text-vmts-text-muted">{description}</p>}

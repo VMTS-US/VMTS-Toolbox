@@ -14,7 +14,7 @@ import {
 import Avatar from "@/components/ui/Avatar";
 import { RoleBadge, StatusBadge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { pageContainer } from "@/components/ui/PageHeader";
+import { pageBody } from "@/components/ui/PageHeader";
 import { getCurrentUser } from "@/lib/current-user";
 import { formatDate, formatDateTime, getAccountStatus } from "@/lib/format";
 import { getUserDetailAction } from "../actions";
@@ -40,7 +40,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
   ];
 
   return (
-    <main className={`${pageContainer} space-y-6 py-8`}>
+    <main className={`${pageBody} space-y-6`}>
       <Link
         href="/admin/users"
         className="inline-flex items-center gap-1.5 rounded text-sm font-medium text-vmts-text-muted transition-colors hover:text-vmts-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent"
@@ -50,7 +50,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
       </Link>
 
       <Card className="p-6">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <Avatar name={name} size="lg" tone={status === "Active" ? "brand" : "muted"} />
             <div className="min-w-0">
@@ -73,9 +73,9 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
 
       <Card>
         <CardHeader title="Details" description="Synced from Microsoft 365 each time they sign in" />
-        <dl className="grid sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid sm:grid-cols-2 xl:grid-cols-4">
           {facts.map(({ icon: FactIcon, label, value }) => (
-            <div key={label} className="flex items-start gap-3 border-b border-vmts-border px-5 py-4 lg:[&:nth-last-child(-n+4)]:border-b-0">
+            <div key={label} className="flex items-start gap-3 border-b border-vmts-border px-5 py-4 xl:[&:nth-last-child(-n+4)]:border-b-0">
               <FactIcon size={18} aria-hidden className="mt-0.5 shrink-0 text-vmts-accent" />
               <div className="min-w-0">
                 <dt className="text-xs text-vmts-text-muted">{label}</dt>

@@ -16,6 +16,7 @@ import { RoleBadge, StatusBadge } from "@/components/ui/Badge";
 import Dialog from "@/components/ui/Dialog";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { buttonClass } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/field";
 import { formatDateTime, formatRelative, getAccountStatus, type AccountStatus } from "@/lib/format";
 import { inviteEmployeeAction, type ProfileRecord } from "./actions";
 import UserActions, { type ProfilePatch } from "./UserActions";
@@ -23,8 +24,6 @@ import UserActions, { type ProfilePatch } from "./UserActions";
 const PAGE_SIZE = 25;
 const STATUSES: AccountStatus[] = ["Active", "Invited", "Disabled"];
 
-const fieldClass =
-  "h-10 rounded-lg border border-vmts-border bg-white text-sm text-vmts-text shadow-card outline-none transition-colors hover:border-vmts-accent/40 focus-visible:border-vmts-accent focus-visible:ring-4 focus-visible:ring-vmts-accent/15";
 
 const displayNameOf = (p: ProfileRecord) =>
   p.full_name || [p.first_name, p.last_name].filter(Boolean).join(" ") || p.email.split("@")[0];
@@ -137,7 +136,7 @@ export default function UsersManager({
             Employees are added automatically the first time they sign in with Microsoft 365. You can also invite someone ahead of time.
           </p>
         </div>
-        <button type="button" onClick={() => setInviteOpen(true)} className={buttonClass("primary", "md", "shrink-0")}>
+        <button type="button" onClick={() => setInviteOpen(true)} className={buttonClass("primary", "md", "w-full shrink-0 sm:w-auto")}>
           <UserPlusIcon size={18} aria-hidden />
           Invite employee
         </button>
@@ -145,7 +144,7 @@ export default function UsersManager({
 
       {/* Toolbar */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <label htmlFor="user-search" className="sr-only">
             Search people
           </label>
@@ -159,7 +158,7 @@ export default function UsersManager({
             className={`${fieldClass} w-full pl-10 pr-3`}
           />
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:flex">
+        <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:flex sm:flex-wrap">
           {selectFilter("Department", department, updateFilter(setDepartment), [
             { value: "all", label: "All departments" },
             ...departments.map((d) => ({ value: d, label: d })),
@@ -192,19 +191,20 @@ export default function UsersManager({
         </div>
       </div>
 
-      <div className="rounded-xl border border-vmts-border bg-white shadow-card">
+      {/* @container: the layout follows the width of this box, not the screen, so it fits beside the sidebar too */}
+      <div className="@container rounded-2xl border border-vmts-border bg-white shadow-card">
         {visible.length > 0 ? (
           <>
-            {/* Table on wider screens */}
-            <table className="hidden w-full text-left text-sm md:table">
+            {/* Table when there is room */}
+            <table className="hidden w-full text-left text-sm @4xl:table">
               <thead>
-                <tr className="border-b border-vmts-border text-xs text-vmts-text-muted">
-                  <th scope="col" className="rounded-tl-xl bg-vmts-background/60 px-5 py-3 font-medium">Name</th>
-                  <th scope="col" className="bg-vmts-background/60 px-4 py-3 font-medium">Department</th>
-                  <th scope="col" className="bg-vmts-background/60 px-4 py-3 font-medium">Role</th>
-                  <th scope="col" className="bg-vmts-background/60 px-4 py-3 font-medium">Status</th>
-                  <th scope="col" className="bg-vmts-background/60 px-4 py-3 font-medium">Last sign-in</th>
-                  <th scope="col" className="rounded-tr-xl bg-vmts-background/60 px-5 py-3 text-right font-medium">
+                <tr className="border-b border-vmts-border text-xs uppercase tracking-wide text-vmts-primary">
+                  <th scope="col" className="rounded-tl-2xl bg-vmts-background/60 px-5 py-3 font-semibold">Name</th>
+                  <th scope="col" className="bg-vmts-background/60 px-4 py-3 font-semibold">Department</th>
+                  <th scope="col" className="bg-vmts-background/60 px-4 py-3 font-semibold">Role</th>
+                  <th scope="col" className="bg-vmts-background/60 px-4 py-3 font-semibold">Status</th>
+                  <th scope="col" className="bg-vmts-background/60 px-4 py-3 font-semibold">Last sign-in</th>
+                  <th scope="col" className="rounded-tr-2xl bg-vmts-background/60 px-5 py-3 text-right font-semibold">
                     <span className="sr-only">Actions</span>
                   </th>
                 </tr>
@@ -261,13 +261,13 @@ export default function UsersManager({
               </tbody>
             </table>
 
-            {/* Cards on phones */}
-            <ul className="divide-y divide-vmts-border md:hidden">
+            {/* Cards when it is narrow (phones, tablets) */}
+            <ul className="divide-y divide-vmts-border @4xl:hidden">
               {visible.map((p) => {
                 const name = displayNameOf(p);
                 const accountStatus = getAccountStatus(p);
                 return (
-                  <li key={p.id} className="flex items-start gap-3 p-4">
+                  <li key={p.id} className="flex items-start gap-3 p-4 @xl:px-5">
                     <Avatar name={name} size="md" tone={accountStatus === "Active" ? "soft" : "muted"} />
                     <div className="min-w-0 flex-1">
                       <Link href={`/admin/users/${p.id}`} className="block truncate font-medium text-vmts-text hover:text-vmts-accent">
@@ -306,7 +306,7 @@ export default function UsersManager({
                     onClick={() => setPage(currentPage - 1)}
                     disabled={currentPage === 1}
                     aria-label="Previous page"
-                    className={buttonClass("secondary", "sm", "w-8 px-0!")}
+                    className={buttonClass("secondary", "sm", "w-8 px-0! pointer-coarse:w-10")}
                   >
                     <CaretLeftIcon size={14} aria-hidden />
                   </button>
@@ -318,7 +318,7 @@ export default function UsersManager({
                     onClick={() => setPage(currentPage + 1)}
                     disabled={currentPage === pageCount}
                     aria-label="Next page"
-                    className={buttonClass("secondary", "sm", "w-8 px-0!")}
+                    className={buttonClass("secondary", "sm", "w-8 px-0! pointer-coarse:w-10")}
                   >
                     <CaretRightIcon size={14} aria-hidden />
                   </button>

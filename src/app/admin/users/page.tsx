@@ -1,4 +1,4 @@
-import { pageContainer } from "@/components/ui/PageHeader";
+import { pageBody } from "@/components/ui/PageHeader";
 import { getCurrentUser } from "@/lib/current-user";
 import { getUserProfiles } from "./actions";
 import UsersManager from "./UsersManager";
@@ -9,7 +9,7 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
   const [{ status }, profiles, { profile }] = await Promise.all([searchParams, getUserProfiles(), getCurrentUser()]);
 
   return (
-    <main className={`${pageContainer} py-8`}>
+    <main className={pageBody}>
       <UsersManager initialProfiles={profiles} initialStatus={status} currentProfileId={profile?.id} />
     </main>
   );

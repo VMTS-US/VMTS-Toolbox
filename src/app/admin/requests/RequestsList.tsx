@@ -116,18 +116,18 @@ export default function RequestsList({ requests }: { requests: AccessRequest[] }
       </Card>
 
       {handled.length > 0 && (
-        <Card>
+        <Card className="@container">
           <CardHeader title="Handled" description="The most recent 50" />
           <ul className="divide-y divide-vmts-border">
             {handled.map((request) => {
               const label = RESOLVED_LABEL[request.status as Exclude<RequestStatus, "open">];
               return (
-                <li key={request.id} className="flex flex-col gap-3 px-5 py-3.5 md:flex-row md:items-center">
-                  <div className="md:w-64 md:shrink-0">{person(request)}</div>
+                <li key={request.id} className="flex flex-col gap-3 px-5 py-3.5 @3xl:flex-row @3xl:items-center">
+                  <div className="@3xl:w-64 @3xl:shrink-0">{person(request)}</div>
                   <p className="min-w-0 flex-1 truncate text-sm text-vmts-text-muted" title={request.message}>
                     {request.message}
                   </p>
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex shrink-0 flex-wrap items-center gap-3">
                     <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset ${label.className}`}>{label.text}</span>
                     <span className="text-xs text-vmts-text-muted" title={request.resolved_at ? formatDateTime(request.resolved_at) : undefined}>
                       {request.resolverName ? `by ${request.resolverName}` : ""} {request.resolved_at ? formatRelative(request.resolved_at, now) : ""}

@@ -18,13 +18,12 @@ import {
 import { Card } from "@/components/ui/Card";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { buttonClass } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/field";
 import { ToolGlyph } from "@/components/tools/tool-icons";
 import { compareSections, compareTools, TOOL_STATUS_LABELS, type ToolRecord, type ToolStatus } from "@/lib/tools";
 import { moveToolAction, setToolStatusAction } from "./actions";
 import ToolForm, { QUICK_LINKS_SECTION } from "./ToolForm";
 
-const fieldClass =
-  "h-10 rounded-lg border border-vmts-border bg-white text-sm text-vmts-text shadow-card outline-none transition-colors hover:border-vmts-accent/40 focus-visible:border-vmts-accent focus-visible:ring-4 focus-visible:ring-vmts-accent/15";
 
 type StatusFilter = "current" | ToolStatus | "all";
 
@@ -112,8 +111,8 @@ export default function ToolsManager({
         </p>
       )}
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <div className="relative sm:w-72">
+      <div className="grid grid-cols-1 gap-2 xs:grid-cols-2 sm:flex sm:flex-wrap">
+        <div className="relative xs:col-span-2 sm:w-80">
           <label htmlFor="tool-admin-search" className="sr-only">
             Search tools
           </label>
@@ -157,7 +156,7 @@ export default function ToolsManager({
       </div>
 
       {groups.length === 0 && !loadError && (
-        <div className="flex flex-col items-center rounded-xl border border-dashed border-vmts-border bg-white px-6 py-16 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-vmts-border bg-white px-6 py-16 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-vmts-accent/10 text-vmts-accent">
             <WrenchIcon size={24} aria-hidden />
           </span>
@@ -171,7 +170,7 @@ export default function ToolsManager({
       )}
 
       {groups.map((group) => (
-        <Card key={group.name}>
+        <Card key={group.name} className="@container">
           <div className="flex items-center justify-between gap-4 border-b border-vmts-border px-5 py-3.5">
             <h3 className="text-[15px] font-bold text-vmts-primary">
               {group.name} <span className="ml-1 text-sm font-normal text-vmts-text-muted">{group.rows.length}</span>
@@ -187,7 +186,7 @@ export default function ToolsManager({
             {group.rows.map((tool, index) => {
               const busy = busyId === tool.id;
               return (
-                <li key={tool.id} className={`flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center ${tool.status === "retired" ? "bg-vmts-background/40" : ""}`}>
+                <li key={tool.id} className={`flex flex-col gap-3 px-4 py-4 @md:px-5 @2xl:flex-row @2xl:items-center ${tool.status === "retired" ? "bg-vmts-background/40" : ""}`}>
                   <div className="flex min-w-0 flex-1 items-start gap-3.5">
                     <span
                       className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${
@@ -237,7 +236,7 @@ export default function ToolsManager({
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5 pl-[3.375rem] md:pl-0">
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5 pl-[3.375rem] @2xl:pl-0">
                     {canReorder && tool.status !== "retired" && (
                       <>
                         <button
@@ -246,7 +245,7 @@ export default function ToolsManager({
                           onClick={() => run(tool.id, () => moveToolAction(tool.id, "up"))}
                           aria-label={`Move ${tool.name} up`}
                           title="Move up"
-                          className={buttonClass("ghost", "sm", "w-8 px-0!")}
+                          className={buttonClass("ghost", "sm", "w-8 px-0! pointer-coarse:w-10")}
                         >
                           <ArrowUpIcon size={16} aria-hidden />
                         </button>
@@ -256,7 +255,7 @@ export default function ToolsManager({
                           onClick={() => run(tool.id, () => moveToolAction(tool.id, "down"))}
                           aria-label={`Move ${tool.name} down`}
                           title="Move down"
-                          className={buttonClass("ghost", "sm", "w-8 px-0!")}
+                          className={buttonClass("ghost", "sm", "w-8 px-0! pointer-coarse:w-10")}
                         >
                           <ArrowDownIcon size={16} aria-hidden />
                         </button>

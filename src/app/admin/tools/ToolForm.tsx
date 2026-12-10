@@ -21,7 +21,7 @@ import { saveToolAction } from "./actions";
 export const QUICK_LINKS_SECTION = "Quick links";
 
 const inputClass =
-  "mt-1.5 w-full rounded-lg border border-vmts-border bg-white px-3.5 text-base text-vmts-text outline-none transition-colors placeholder:text-vmts-text-muted/80 hover:border-vmts-accent/40 focus-visible:border-vmts-accent focus-visible:ring-4 focus-visible:ring-vmts-accent/15 aria-invalid:border-red-400 md:text-sm";
+  "mt-1.5 w-full rounded-xl border border-vmts-border bg-white px-3.5 text-base text-vmts-text outline-none transition-colors placeholder:text-vmts-text-muted/80 hover:border-vmts-accent/40 focus-visible:border-vmts-accent focus-visible:ring-4 focus-visible:ring-vmts-accent/15 aria-invalid:border-red-400 md:text-sm";
 const labelClass = "text-sm font-medium text-vmts-primary";
 const hintClass = "mt-1 text-xs text-vmts-text-muted";
 
@@ -139,7 +139,7 @@ export default function ToolForm({
 
         <fieldset>
           <legend className={labelClass}>Type</legend>
-          <div className="mt-1.5 grid grid-cols-2 gap-2">
+          <div className="mt-1.5 grid grid-cols-1 gap-2 xs:grid-cols-2">
             {(
               [
                 ["tool", "Tool", "A tile in a section of the dashboard"],
@@ -173,7 +173,7 @@ export default function ToolForm({
               required
               aria-invalid={errors.name ? true : undefined}
               aria-describedby={described("name")}
-              className={`${inputClass} h-10`}
+              className={`${inputClass} h-11 sm:h-10`}
             />
             <FieldError id="name-error" message={errors.name} />
           </div>
@@ -190,7 +190,7 @@ export default function ToolForm({
                 maxLength={60}
                 aria-invalid={errors.section ? true : undefined}
                 aria-describedby={described("section", true)}
-                className={`${inputClass} h-10`}
+                className={`${inputClass} h-11 sm:h-10`}
               />
               <datalist id="tool-sections">
                 {sections.map((s) => (
@@ -218,7 +218,7 @@ export default function ToolForm({
             placeholder="https://"
             aria-invalid={errors.url ? true : undefined}
             aria-describedby={described("url", true)}
-            className={`${inputClass} h-10`}
+            className={`${inputClass} h-11 sm:h-10`}
           />
           <p id="url-hint" className={hintClass}>
             Leave it blank for a tool that&rsquo;s coming soon.
@@ -248,7 +248,7 @@ export default function ToolForm({
 
         <fieldset>
           <legend className={labelClass}>Icon</legend>
-          <div role="radiogroup" className="mt-1.5 grid grid-cols-8 gap-1.5 sm:grid-cols-[repeat(16,minmax(0,1fr))]">
+          <div role="radiogroup" className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1.5">
             {TOOL_ICON_KEYS.map((key) => {
               const { icon: IconOption, label } = TOOL_ICONS[key];
               const selected = icon === key;
@@ -279,7 +279,7 @@ export default function ToolForm({
               id="tool-status"
               value={status}
               onChange={(e) => setStatus(e.target.value as ToolStatus)}
-              className={`${inputClass} h-10 cursor-pointer`}
+              className={`${inputClass} h-11 cursor-pointer sm:h-10`}
             >
               {TOOL_STATUSES.map((s) => (
                 <option key={s} value={s}>

@@ -13,7 +13,7 @@ import {
 import Avatar from "@/components/ui/Avatar";
 import { RoleBadge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
-import PageHeader, { pageContainer } from "@/components/ui/PageHeader";
+import PageHeader, { pageBody } from "@/components/ui/PageHeader";
 import { getCurrentUser } from "@/lib/current-user";
 import { getToolsForPerson } from "@/lib/tools";
 import { listTools } from "@/server/tools";
@@ -48,12 +48,12 @@ export default async function ProfilePage() {
         }
       />
 
-      <main className={`${pageContainer} grid gap-6 py-8 lg:grid-cols-3`}>
-        <Card className="lg:col-span-2 lg:self-start">
+      <main className={`${pageBody} grid gap-6 xl:grid-cols-3`}>
+        <Card className="xl:col-span-2 xl:self-start">
           <CardHeader title="Your details" description="From your Microsoft 365 account" />
-          <dl className="grid sm:grid-cols-2">
+          <dl className="grid md:grid-cols-2">
             {facts.map(({ icon: FactIcon, label, value }) => (
-              <div key={label} className="flex items-start gap-3 border-b border-vmts-border px-5 py-4 last:border-b-0 sm:odd:border-r sm:[&:nth-last-child(2)]:border-b-0">
+              <div key={label} className="flex items-start gap-3 border-b border-vmts-border px-5 py-4 last:border-b-0 md:odd:border-r md:[&:nth-last-child(2)]:border-b-0">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-vmts-accent/10 text-vmts-accent">
                   <FactIcon size={18} aria-hidden />
                 </span>
@@ -68,12 +68,12 @@ export default async function ProfilePage() {
           </dl>
         </Card>
 
-        <div className="space-y-6">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-1 xl:content-start">
           <Card className="p-5">
             <span className="flex size-10 items-center justify-center rounded-xl vmts-brand-gradient text-white">
               <SquaresFourIcon size={20} weight="duotone" aria-hidden />
             </span>
-            <p className="mt-4 text-3xl font-medium tabular-nums tracking-tight text-vmts-primary">{toolCount ?? "–"}</p>
+            <p className="mt-4 text-3xl font-bold tabular-nums tracking-tight text-vmts-primary">{toolCount ?? "–"}</p>
             <p className="text-sm text-vmts-text-muted">{toolCount === 1 ? "tool available to you" : "tools available to you"}</p>
             <Link
               href="/"

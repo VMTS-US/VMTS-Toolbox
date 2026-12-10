@@ -1,4 +1,4 @@
-import { pageContainer } from "@/components/ui/PageHeader";
+import { pageBody } from "@/components/ui/PageHeader";
 import type { ToolRecord } from "@/lib/tools";
 import { requireAdmin } from "@/server/auth";
 import { listKnownDepartments, listTools, ToolsSetupError } from "@/server/tools";
@@ -20,7 +20,7 @@ export default async function AdminToolsPage() {
   }
 
   return (
-    <main className={`${pageContainer} py-8`}>
+    <main className={pageBody}>
       <ToolsManager tools={tools} departments={departments} loadError={loadError} />
     </main>
   );

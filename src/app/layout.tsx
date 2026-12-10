@@ -16,11 +16,13 @@ export const metadata: Metadata = {
   description: "Tools and links for Van Marcke Trade Supply employees.",
   keywords: ["VMTS", "Van Marcke Trade Supply", "Toolbox", "Plumbing Supply"],
   // iPhone "Add to Home Screen": open full screen with the Toolbox name.
-  appleWebApp: { capable: true, title: "Toolbox", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Toolbox", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#00385a",
+  // Fill the whole screen on phones with a notch; pages pad themselves with the safe-area insets.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -30,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${roboto.variable} h-full antialiased font-sans`}>
-      <body className="min-h-full flex flex-col bg-vmts-background text-vmts-text">
+      <body className="flex min-h-full flex-col bg-vmts-background text-vmts-text">
         {children}
       </body>
     </html>

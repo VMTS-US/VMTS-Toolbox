@@ -14,7 +14,7 @@ export default function NavTabs({
 }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="-mb-px flex gap-6 overflow-x-auto">
+    <nav aria-label={label} className="scrollbar-none vmts-bleed relative -mb-px flex gap-6 overflow-x-auto">
       {tabs.map(({ name, href, icon: TabIcon, exact }) => {
         const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
         return (
@@ -22,7 +22,7 @@ export default function NavTabs({
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent ${
+            className={`flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm font-medium pointer-coarse:pb-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent ${
               active
                 ? "border-vmts-accent text-vmts-primary"
                 : "border-transparent text-vmts-text-muted hover:border-vmts-border hover:text-vmts-primary"

@@ -13,7 +13,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <AppShell>
-      <PageHeader title="Admin" description="Manage the tools, requests and people in the VMTS Toolbox." tabs={<AdminTabs />} />
+      <PageHeader
+        eyebrow="Admin"
+        title="Toolbox admin"
+        description="Manage the tools, requests and people in the VMTS Toolbox."
+        // The sidebar lists these pages on large screens; tabs keep them one tap away on phones and tablets.
+        tabs={<AdminTabs />}
+        tabsBelowLgOnly
+      />
       {children}
     </AppShell>
   );

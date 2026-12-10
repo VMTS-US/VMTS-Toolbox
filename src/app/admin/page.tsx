@@ -11,7 +11,7 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import Avatar from "@/components/ui/Avatar";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { pageContainer } from "@/components/ui/PageHeader";
+import { pageBody } from "@/components/ui/PageHeader";
 import { formatDateTime, formatRelative, getAccountStatus } from "@/lib/format";
 import { countOpenAccessRequests, getToolUsage, listTools, type ToolUsage } from "@/server/tools";
 import { getUserProfiles } from "./users/actions";
@@ -43,15 +43,15 @@ function StatCard({
   return (
     <Link
       href={href}
-      className="group rounded-xl border border-vmts-border bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-vmts-accent/40 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent focus-visible:ring-offset-2"
+      className="group rounded-2xl border border-vmts-border bg-white p-4 shadow-card sm:p-5 transition-all hover:-translate-y-0.5 hover:border-vmts-accent/40 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent focus-visible:ring-offset-2"
     >
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-vmts-text-muted">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-vmts-text-muted">{label}</p>
         <span className={`flex size-9 items-center justify-center rounded-lg ${tone}`}>
           <StatIcon size={18} weight="duotone" aria-hidden />
         </span>
       </div>
-      <p className="mt-3 text-3xl font-medium tabular-nums tracking-tight text-vmts-primary">{value}</p>
+      <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-vmts-primary sm:text-3xl">{value}</p>
     </Link>
   );
 }
@@ -80,11 +80,11 @@ export default async function AdminOverviewPage() {
   const largest = topDepartments[0]?.[1] ?? 1;
 
   return (
-    <main className={`${pageContainer} space-y-6 py-8`}>
+    <main className={`${pageBody} space-y-6`}>
       {toolStats && toolStats.openRequests > 0 && (
         <Link
           href="/admin/requests"
-          className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 transition-colors hover:bg-amber-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent"
+          className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 transition-colors hover:bg-amber-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent"
         >
           <TrayIcon size={18} aria-hidden className="shrink-0" />
           <span className="flex-1">
@@ -94,15 +94,15 @@ export default async function AdminOverviewPage() {
         </Link>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="All users" value={profiles.length} icon={UsersThreeIcon} tone="bg-vmts-accent/10 text-vmts-accent" href="/admin/users" />
         <StatCard label="Active" value={count("Active")} icon={CheckCircleIcon} tone="bg-emerald-50 text-emerald-600" href="/admin/users?status=Active" />
         <StatCard label="Invited" value={count("Invited")} icon={EnvelopeSimpleIcon} tone="bg-amber-50 text-amber-600" href="/admin/users?status=Invited" />
         <StatCard label="Disabled" value={count("Disabled")} icon={ProhibitIcon} tone="bg-red-50 text-red-600" href="/admin/users?status=Disabled" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
+      <div className="grid gap-6 xl:grid-cols-5">
+        <Card className="xl:col-span-3">
           <CardHeader
             title="Recent sign-ins"
             description="The last people to sign in with Microsoft 365"
@@ -142,7 +142,7 @@ export default async function AdminOverviewPage() {
           )}
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card className="xl:col-span-2">
           <CardHeader title="People by department" description="From Microsoft 365, updated at each sign-in" />
           {topDepartments.length > 0 ? (
             <ul className="space-y-3.5 px-5 py-5">

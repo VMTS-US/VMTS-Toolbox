@@ -1,9 +1,8 @@
 import Image from 'next/image'
 import { CheckCircleIcon, LifebuoyIcon, LockSimpleIcon, WarningCircleIcon } from '@phosphor-icons/react/dist/ssr'
 import { MicrosoftSignInButton } from '@/components/auth/MicrosoftSignInButton'
+import { IT_HELPDESK_URL } from '@/lib/links'
 import appIcon from '@/app/icon.png'
-
-const IT_HELPDESK_URL = 'http://10.200.100.77:3000/it-helpdesk.html'
 
 export default async function LoginPage({
   searchParams,
@@ -15,25 +14,30 @@ export default async function LoginPage({
   const message = resolvedSearchParams.message as string | undefined
 
   return (
-    <div className="flex min-h-screen flex-col bg-vmts-background lg:flex-row">
-      {/* Brand panel (desktop) / brand bar (mobile) */}
-      <div className="relative isolate overflow-hidden bg-vmts-primary text-white lg:flex lg:w-[44%] lg:flex-col lg:justify-between lg:p-12">
-        <div aria-hidden className="vmts-dot-grid pointer-events-none absolute inset-0 -z-10 hidden lg:block" />
+    <div className="flex min-h-dvh flex-col bg-vmts-background lg:flex-row">
+      {/* Brand panel: a short navy band on phones and tablets, the left half on large screens */}
+      <div className="vmts-hero relative isolate overflow-hidden pt-safe text-white lg:flex lg:w-[46%] lg:max-w-3xl lg:flex-col lg:justify-between lg:p-12 xl:p-16">
+        <div aria-hidden className="vmts-dot-grid pointer-events-none absolute inset-0 -z-10 opacity-70" />
         <Image
           src="/brand/vmts-seahorse-white.png"
           alt=""
           width={699}
           height={1548}
           loading="eager"
-          className="pointer-events-none absolute -bottom-24 -right-16 -z-10 hidden h-[30rem] w-auto opacity-[0.06] lg:block"
+          className="pointer-events-none absolute -bottom-10 right-4 -z-10 h-40 w-auto opacity-[0.08] lg:-bottom-24 lg:-right-16 lg:h-[32rem]"
         />
-        <div className="flex h-16 items-center px-4 sm:px-6 lg:h-auto lg:px-0">
+        <div className="vmts-container py-6 lg:mx-0 lg:w-auto lg:p-0">
           <Image src="/brand/vmts-wordmark-white.png" alt="Van Marcke" width={1252} height={388} className="h-8 w-auto lg:h-10" priority />
+          <div className="mt-8 max-w-md pb-4 lg:hidden">
+            <p className="text-2xl font-bold tracking-tight">VMTS Toolbox</p>
+            <p className="mt-1 text-sm text-white/75">The tools and links you use every day, in one place.</p>
+          </div>
         </div>
-        <div className="hidden max-w-sm lg:block">
-          <p className="text-4xl font-bold leading-tight tracking-tight">VMTS Toolbox</p>
-          <p className="mt-3 text-lg font-light leading-relaxed text-white/75">
-            The tools and links you use every day, in one place.
+        <div className="hidden max-w-md lg:block">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-200/90">Van Marcke Trade Supply</p>
+          <p className="mt-3 text-4xl font-bold leading-tight tracking-tight xl:text-5xl">VMTS Toolbox</p>
+          <p className="mt-4 text-lg font-light leading-relaxed text-white/75">
+            The tools and links you use every day, in one place. On your desk, laptop, tablet or phone.
           </p>
         </div>
         <p className="hidden text-xs text-white/50 lg:block">
@@ -42,9 +46,9 @@ export default async function LoginPage({
       </div>
 
       {/* Sign-in */}
-      <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
+      <main className="relative -mt-4 flex flex-1 items-start justify-center px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:items-center sm:px-6 lg:mt-0 lg:py-12">
         <div className="w-full max-w-sm">
-          <div className="rounded-2xl border border-vmts-border bg-white p-8 shadow-card">
+          <div className="rounded-2xl border border-vmts-border bg-white p-6 shadow-pop sm:p-8 lg:shadow-card">
             <Image src={appIcon} alt="" className="size-12 rounded-xl" />
             <h1 className="mt-6 text-2xl font-bold tracking-tight text-vmts-primary">Sign in</h1>
             <p className="mt-1.5 text-sm text-vmts-text-muted">
@@ -78,11 +82,14 @@ export default async function LoginPage({
             href={IT_HELPDESK_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mx-auto mt-6 flex w-fit items-center gap-1.5 rounded text-sm text-vmts-text-muted transition-colors hover:text-vmts-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent"
+            className="mx-auto mt-6 flex min-h-11 w-fit items-center gap-1.5 rounded px-2 text-sm text-vmts-text-muted transition-colors hover:text-vmts-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent"
           >
             <LifebuoyIcon size={16} aria-hidden />
             Trouble signing in? Contact the IT Helpdesk
           </a>
+          <p className="mt-2 text-center text-xs text-vmts-text-muted lg:hidden">
+            © {new Date().getFullYear()} Van Marcke Trade Supply · Internal use only
+          </p>
         </div>
       </main>
     </div>
