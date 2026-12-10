@@ -2,8 +2,7 @@
   command = "npm run build"
 
 [build.environment]
-  # Disable Netlify secrets scanner (Next.js embeds public NEXT_PUBLIC_* variables in static build bundles by design)
-  SECRETS_SCAN_ENABLED = "false"
-  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,BREVO_API_KEY,SHAREPOINT_CLIENT_SECRET"
-  SECRETS_SCAN_OMIT_PATHS = "contentful-export-*.json"
-
+  # Netlify's secrets scanner stays on so a server-only key (SUPABASE_SERVICE_ROLE_KEY,
+  # BREVO_API_KEY) that ends up in the build output fails the deploy.
+  # Only the NEXT_PUBLIC_* values are exempt: Next.js puts them in the browser bundle on purpose.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SITE_URL"

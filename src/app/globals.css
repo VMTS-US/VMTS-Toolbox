@@ -1,46 +1,278 @@
 @import "tailwindcss";
 
+/* VMTS design tokens (see the VMTS Web Application Style Guide) */
+@theme {
+  --color-vmts-primary: #00385a;
+  --color-vmts-accent: #009de0;
+  --color-vmts-background: #f3f4f6;
+  --color-vmts-surface: #ffffff;
+  --color-vmts-border: #e5e7eb;
+  --color-vmts-text: #111827;
+  --color-vmts-text-muted: #6b7280;
+
+  /* Deeper navy for the sidebar and hero gradient (a shade of the brand navy, not a new color) */
+  --color-vmts-primary-deep: color-mix(in srgb, #00385a 78%, black);
+
+  /* Soft, navy-tinted elevation */
+  --shadow-card: 0 1px 2px rgb(0 56 90 / 0.04), 0 1px 3px rgb(0 56 90 / 0.06);
+  --shadow-card-hover: 0 2px 4px -1px rgb(0 56 90 / 0.06), 0 12px 28px -6px rgb(0 56 90 / 0.16);
+  --shadow-pop: 0 16px 40px -8px rgb(0 56 90 / 0.28), 0 4px 12px -4px rgb(0 56 90 / 0.12);
+  --shadow-glow: 0 0 0 4px rgb(0 157 224 / 0.15);
+
+  /* Extra-small breakpoint for large phones (Tailwind starts at 40rem) */
+  --breakpoint-xs: 26rem;
+  /* Extra-large screens: wider content and more grid columns */
+  --breakpoint-3xl: 112rem;
+
+  --animate-fade-up: vmts-fade-up 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
 @theme inline {
-  --color-primary-blue: #009de0;
-  --color-deep-navy: #00385a;
-  --color-error-red: #ef615b;
-  --shadow-strong: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --font-sans: var(--font-roboto), "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 :root {
-  --background: #fafafa;
-  --foreground: #00385a;
-  --card: #ffffff;
-  --card-foreground: #00385a;
-  --primary: #009de0;
-  --primary-foreground: #ffffff;
-  --secondary: #e2e8f0;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #009de0;
+  --vmts-primary: #00385a;
+  --vmts-accent: #009de0;
+  /* Sidebar width on large screens */
+  --sidebar-w: 16rem;
+  /* Page side padding: 16px on phones, growing to 40px on wide screens */
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+  /* Height of the mobile top bar (including the notch area when installed as an app) */
+  --mobile-bar-h: calc(3.5rem + env(safe-area-inset-top));
+}
+@media (min-width: 40rem) {
+  :root {
+    --mobile-bar-h: calc(4rem + env(safe-area-inset-top));
+  }
+}
+
+html {
+  /* Stop phones from enlarging text on rotate */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Room for the sticky mobile bar when jumping to an anchor */
+  scroll-padding-top: 5rem;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--color-vmts-background);
+  color: var(--color-vmts-text);
+  /* Never let one long word or URL push the page sideways */
+  overflow-wrap: break-word;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--vmts-accent) 22%, transparent);
+}
+
+/* Phones and tablets: comfortable touch targets for every button and link styled as one */
+@media (pointer: coarse) {
+  .vmts-touch {
+    min-height: 2.75rem;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Safe areas: keep content clear of notches and the home bar when installed as an app */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left);
+}
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
+
+@layer components {
+  /* Page width and side padding, used by every page. Fluid padding grows with the screen. */
+  .vmts-container {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 90rem;
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
+  }
+
+  /* Lets a row scroll sideways edge to edge inside a padded container */
+  .vmts-bleed {
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+
+  /*
+   * One navy surface for the whole app frame: sidebar, phone top bar, menu drawer and dashboard header.
+   * The gradient is pinned to the screen (background-attachment: fixed), so every navy piece paints
+   * its own slice of the same picture and they meet with no visible edge.
+   */
+  .vmts-navy {
+    background-color: var(--color-vmts-primary);
+    background-image:
+      radial-gradient(36rem 20rem at 0% 0%, color-mix(in srgb, var(--vmts-accent) 16%, transparent), transparent 70%),
+      radial-gradient(48rem 26rem at 100% 0%, color-mix(in srgb, var(--vmts-accent) 30%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--color-vmts-primary), var(--color-vmts-primary-deep));
+    background-attachment: fixed;
+  }
+  /* Touch devices (iPhone and iPad Safari ignore "fixed"): plain brand navy for the bars so they
+     still match each other, and a header that starts from that same navy at its top edge. */
+  @media (pointer: coarse) {
+    .vmts-navy {
+      background-attachment: scroll;
+      background-image: none;
+    }
+    .vmts-navy.vmts-hero-fill {
+      background-image:
+        radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--vmts-accent) 28%, transparent), transparent 70%),
+        linear-gradient(180deg, var(--color-vmts-primary), var(--color-vmts-primary-deep));
+    }
+  }
+
+  /* The gray page "sheet": rounded where it meets the navy frame, so the navy flows around it */
+  .vmts-sheet {
+    border-top-left-radius: 1.75rem;
+    border-top-right-radius: 1.75rem;
+  }
+  @media (min-width: 64rem) {
+    .vmts-sheet {
+      border-top-right-radius: 0;
+    }
+  }
+
+  /* Login brand panel: navy with an accent glow */
+  .vmts-hero {
+    background-color: var(--color-vmts-primary);
+    background-image:
+      radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--vmts-accent) 38%, transparent), transparent 65%),
+      radial-gradient(50% 90% at 0% 100%, color-mix(in srgb, var(--vmts-accent) 14%, transparent), transparent 70%),
+      linear-gradient(135deg, var(--color-vmts-primary), var(--color-vmts-primary-deep));
+  }
+  .vmts-hero-dots {
+    background-image: radial-gradient(color-mix(in srgb, white 10%, transparent) 1px, transparent 1px);
+    background-size: 20px 20px;
+    mask-image: linear-gradient(90deg, transparent, black 60%);
+  }
+
+  /* Navy brand panel: faint dot grid with a soft accent-blue glow in the corner (login) */
+  .vmts-dot-grid {
+    background-image:
+      radial-gradient(ellipse 60% 50% at 0% 0%, color-mix(in srgb, var(--vmts-accent) 22%, transparent), transparent 70%),
+      radial-gradient(color-mix(in srgb, white 9%, transparent) 1px, transparent 1px);
+    background-size: 100% 100%, 22px 22px;
+  }
+
+  /* App-icon style square for tools and avatars: accent to navy */
+  .vmts-brand-gradient {
+    background-image: linear-gradient(135deg, var(--vmts-accent), var(--vmts-primary));
+  }
+
+  /* Fluid page title: 24px on small phones up to 32px on wide screens */
+  .vmts-title {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    line-height: 1.2;
+  }
+
+  /* Native <dialog> backdrop (components/ui/Dialog and the mobile menu) */
+  .vmts-dialog::backdrop {
+    background: rgb(0 30 48 / 0.45);
+    backdrop-filter: blur(3px);
+  }
+  .vmts-dialog[open] {
+    animation: vmts-dialog-in 0.18s ease-out;
+  }
+  /* On phones dialogs rise from the bottom like a sheet */
+  @media (max-width: 39.99rem) {
+    .vmts-dialog[open] {
+      animation-name: vmts-sheet-in;
+    }
+  }
+
+  /* Mobile menu drawer: slides in from the left */
+  .vmts-drawer[open] {
+    animation: vmts-drawer-in 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  /* ---- Brand motion in the bar (components/p-trap/BrandMotion) ---- */
+  /* Movement is animated from script; these only set the look. */
+  .vmts-bubble {
+    position: absolute;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.55);
+    background: radial-gradient(
+      circle at 32% 28%,
+      rgb(255 255 255 / 0.95) 0 14%,
+      rgb(255 255 255 / 0.22) 26%,
+      color-mix(in srgb, var(--vmts-accent) 14%, transparent) 62%,
+      rgb(255 255 255 / 0.08) 100%
+    );
+    box-shadow: 0 0 4px color-mix(in srgb, var(--vmts-accent) 30%, transparent);
+    pointer-events: none;
+  }
+
+  /* ---- Pressure test (components/p-trap/PressureTest) ---- */
+  .vmts-drop {
+    border-radius: 0 50% 50% 50%;
+    transform: rotate(45deg);
+  }
+  .vmts-pop {
+    animation: vmts-pop 0.45s ease-out forwards;
+  }
+  .vmts-splash {
+    animation: vmts-splash 0.5s ease-out forwards;
+  }
+  .vmts-puddle {
+    transition: height 0.35s ease-out;
+  }
+}
+
+@keyframes vmts-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vmts-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vmts-sheet-in {
+  from { opacity: 0.6; transform: translateY(40px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vmts-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+@keyframes vmts-pop {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+  to { opacity: 0; transform: translate(-50%, -90%) scale(1.25); }
+}
+@keyframes vmts-splash {
+  from { opacity: 0.9; transform: translateX(-50%) scaleX(0.3); }
+  to { opacity: 0; transform: translateX(-50%) scaleX(1.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .vmts-no-print {
+    display: none !important;
+  }
 }

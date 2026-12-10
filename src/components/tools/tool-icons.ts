@@ -1,0 +1,78 @@
+import {
+  AddressBookIcon,
+  BookOpenTextIcon,
+  BuildingsIcon,
+  CalculatorIcon,
+  CalendarDotsIcon,
+  ChartLineUpIcon,
+  ClipboardTextIcon,
+  CubeIcon,
+  CurrencyDollarIcon,
+  DownloadSimpleIcon,
+  FileTextIcon,
+  FileXIcon,
+  HeadsetIcon,
+  HeartbeatIcon,
+  HouseLineIcon,
+  IdentificationBadgeIcon,
+  KanbanIcon,
+  KeyIcon,
+  LinkIcon,
+  ListChecksIcon,
+  MagnifyingGlassIcon,
+  MapPinIcon,
+  MegaphoneIcon,
+  ReceiptIcon,
+  RobotIcon,
+  ShoppingCartIcon,
+  SirenIcon,
+  StorefrontIcon,
+  TagIcon,
+  TruckIcon,
+  UserGearIcon,
+  WrenchIcon,
+} from "@phosphor-icons/react";
+import { createElement } from "react";
+import type { Icon, IconProps } from "@phosphor-icons/react";
+import type { ToolIconKey } from "@/lib/tools";
+
+/** Icon choices for tools, with a label for the picker. Keys are stored in tools.icon. */
+export const TOOL_ICONS: Record<ToolIconKey, { icon: Icon; label: string }> = {
+  wrench: { icon: WrenchIcon, label: "Wrench" },
+  house: { icon: HouseLineIcon, label: "Home" },
+  "id-badge": { icon: IdentificationBadgeIcon, label: "ID badge" },
+  book: { icon: BookOpenTextIcon, label: "Book" },
+  headset: { icon: HeadsetIcon, label: "Headset" },
+  "address-book": { icon: AddressBookIcon, label: "Directory" },
+  kanban: { icon: KanbanIcon, label: "Board" },
+  receipt: { icon: ReceiptIcon, label: "Receipt" },
+  calculator: { icon: CalculatorIcon, label: "Calculator" },
+  "clipboard-text": { icon: ClipboardTextIcon, label: "Clipboard" },
+  calendar: { icon: CalendarDotsIcon, label: "Calendar" },
+  "chart-line": { icon: ChartLineUpIcon, label: "Chart" },
+  megaphone: { icon: MegaphoneIcon, label: "Megaphone" },
+  buildings: { icon: BuildingsIcon, label: "Buildings" },
+  "file-x": { icon: FileXIcon, label: "Remove file" },
+  truck: { icon: TruckIcon, label: "Truck" },
+  "shopping-cart": { icon: ShoppingCartIcon, label: "Cart" },
+  tag: { icon: TagIcon, label: "Price tag" },
+  "currency-dollar": { icon: CurrencyDollarIcon, label: "Dollar" },
+  key: { icon: KeyIcon, label: "Key" },
+  "user-gear": { icon: UserGearIcon, label: "User settings" },
+  siren: { icon: SirenIcon, label: "Emergency" },
+  robot: { icon: RobotIcon, label: "Automation" },
+  "file-text": { icon: FileTextIcon, label: "Document" },
+  "list-checks": { icon: ListChecksIcon, label: "Checklist" },
+  cube: { icon: CubeIcon, label: "Product" },
+  "map-pin": { icon: MapPinIcon, label: "Location" },
+  heartbeat: { icon: HeartbeatIcon, label: "Monitor" },
+  download: { icon: DownloadSimpleIcon, label: "Download" },
+  storefront: { icon: StorefrontIcon, label: "Store" },
+  "magnifying-glass": { icon: MagnifyingGlassIcon, label: "Search" },
+  link: { icon: LinkIcon, label: "Link" },
+};
+
+/** A tool's icon by its stored key (falls back to a wrench for unknown keys). */
+export function ToolGlyph({ name, ...props }: IconProps & { name: string }) {
+  return createElement(TOOL_ICONS[name as ToolIconKey]?.icon ?? WrenchIcon, props);
+}

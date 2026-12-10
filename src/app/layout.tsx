@@ -1,28 +1,28 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Roboto } from "next/font/google";
 import "./globals.css";
 
 const roboto = Roboto({
-  weight: ["400", "500", "700", "900"],
+  weight: ["300", "400", "500", "700"],
   subsets: ["latin"],
   variable: "--font-roboto",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "VMTS Learning Center",
-    template: "%s | VMTS Learning Center",
+    default: "VMTS Toolbox",
+    template: "%s | VMTS Toolbox",
   },
-  description: "Official internal training and employee development platform for Van Marcke Trade Supply.",
-  keywords: ["VMTS", "Van Marcke Trade Supply", "Learning Center", "Employee Training", "SCORM", "Plumbing Supply"],
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon.png", type: "image/png", sizes: "32x32" },
-    ],
-    shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
+  description: "Tools and links for Van Marcke Trade Supply employees.",
+  keywords: ["VMTS", "Van Marcke Trade Supply", "Toolbox", "Plumbing Supply"],
+  // iPhone "Add to Home Screen": open full screen with the Toolbox name.
+  appleWebApp: { capable: true, title: "Toolbox", statusBarStyle: "black-translucent" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#00385a",
+  // Fill the whole screen on phones with a notch; pages pad themselves with the safe-area insets.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${roboto.variable} h-full antialiased font-sans`}>
-      <body className="min-h-full flex flex-col bg-background text-foreground font-roboto">
+      <body className="flex min-h-full flex-col bg-vmts-background text-vmts-text">
         {children}
       </body>
     </html>

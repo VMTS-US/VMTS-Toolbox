@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
  * Creates a Supabase client using the service_role key.
  * This bypasses Row Level Security — use ONLY for server-side
  * operations that run without a user session (e.g., cron jobs,
- * directory sync, background tasks).
+ * user admin, invites).
  *
  * NEVER expose this client to the browser.
  */

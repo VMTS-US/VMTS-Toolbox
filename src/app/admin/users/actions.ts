@@ -6,7 +6,7 @@ import { sendInviteEmail } from '@/lib/email'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { getSiteUrl } from '@/utils/site-url'
-import { getUserRequiredCourseIds } from '@/lib/supabase-db'
+import type { User } from '@supabase/supabase-js'
 
 export interface ProfileRecord {
   id: string
@@ -70,6 +70,24 @@ async function getProfileRoleForUser(user: { id: string; email?: string | null }
   return null
 }
 
+/** Every Supabase sign-in account. The API returns them in pages, so keep asking until a short page comes back. */
+async function listAllAuthUsers(adminClient: ReturnType<typeof createAdminClient>) {
+  const perPage = 1000
+  const users: User[] = []
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage })
+    if (error) {
+      console.error('[listAllAuthUsers] Failed to list users:', error.message)
+      break
+    }
+    users.push(...data.users)
+    if (data.users.length < perPage) break
+  }
+  return users
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 async function verifyAdmin() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -82,15 +100,15 @@ async function verifyAdmin() {
 }
 
 /**
- * Fetch profiles from Supabase for the Trainees Directory page with last active activity dates.
+ * Fetch profiles from Supabase for the Users Directory page with last active activity dates.
  */
-export async function getTraineesProfiles(): Promise<ProfileRecord[]> {
+export async function getUserProfiles(): Promise<ProfileRecord[]> {
   await verifyAdmin()
   const adminClient = createAdminClient()
 
-  const [profilesRes, authUsersRes] = await Promise.all([
+  const [profilesRes, authUsers] = await Promise.all([
     adminClient.from('profiles').select('*').order('full_name', { ascending: true }),
-    adminClient.auth.admin.listUsers(),
+    listAllAuthUsers(adminClient),
   ])
 
   if (profilesRes.error) {
@@ -99,7 +117,6 @@ export async function getTraineesProfiles(): Promise<ProfileRecord[]> {
   }
 
   const profiles = profilesRes.data || []
-  const authUsers = authUsersRes.data?.users || []
 
   // Auto-heal / provision missing profile records for any Auth users who signed in
   for (const user of authUsers) {
@@ -142,7 +159,7 @@ export async function getTraineesProfiles(): Promise<ProfileRecord[]> {
       if (!insertErr && created) {
         profiles.push(created)
       } else if (insertErr) {
-        console.error('[getTraineesProfiles] Auto-provision profile failed for:', normEmail, insertErr.message)
+        console.error('[getUserProfiles] Auto-provision profile failed for:', normEmail, insertErr.message)
       }
     } else if (!existing.auth_user_id) {
       await adminClient
@@ -296,7 +313,7 @@ export async function resendInviteAction(profileId: string) {
 }
 
 /**
- * Toggle LMS account status (Active, Disabled).
+ * Toggle account status (Active, Disabled).
  */
 export async function toggleAccountStatusAction(profileId: string, newStatus: 'Active' | 'Disabled') {
   try {
@@ -368,57 +385,12 @@ export async function updateUserRoleAction(profileId: string, newRole: 'employee
   }
 }
 
-export interface TraineeProgressRecord {
-  course_id: string
-  course_title: string
-  status: string
-  score: number | null
-  updated_at: string | null
-  created_at: string | null
-}
-
-export interface TraineeCourseDetail {
-  course_id: string
-  course_title: string
-  status: string
-  score: number | null
-  started_at: string | null
-  completed_at: string | null
-  updated_at: string | null
-  required: boolean
-}
-
-export interface TraineeRequiredCourseStatus {
-  course_id: string
-  course_title: string
-  status: 'Completed' | 'In Progress' | 'Not Started'
-  score?: number | null
-  required: boolean
-}
-
-export interface TraineeDetailSummary {
-  totalStarted: number
-  completed: number
-  inProgress: number
-  completionRate: number
-  totalRequired: number
-  requiredCompleted: number
-  requiredInProgress: number
-  requiredMissing: number
-}
-
-export interface TraineeDetailRecord {
-  profile: ProfileRecord
-  summary: TraineeDetailSummary
-  courses: TraineeCourseDetail[]
-  requiredCourses: TraineeRequiredCourseStatus[]
-}
-
 /**
- * Fetch a single trainee's full admin detail including course activity and required-course compliance.
+ * Fetch a single user's profile for the admin user detail page.
  */
-export async function getTraineeDetailAction(profileId: string): Promise<TraineeDetailRecord | null> {
+export async function getUserDetailAction(profileId: string): Promise<ProfileRecord | null> {
   await verifyAdmin()
+  if (!UUID_PATTERN.test(profileId)) return null
   const adminClient = createAdminClient()
 
   const { data: profile } = await adminClient
@@ -429,151 +401,19 @@ export async function getTraineeDetailAction(profileId: string): Promise<Trainee
 
   if (!profile) return null
 
-  const userIds = [profile.id, profile.auth_user_id].filter(Boolean) as string[]
+  let authMatch: User | undefined
+  if (profile.auth_user_id) {
+    const { data } = await adminClient.auth.admin.getUserById(profile.auth_user_id)
+    authMatch = data?.user ?? undefined
+  } else if (profile.email) {
+    const authUsers = await listAllAuthUsers(adminClient)
+    authMatch = authUsers.find((user) => user.email?.toLowerCase() === profile.email?.toLowerCase())
+  }
 
-  const [progressResult, courseResult, authUsersResult] = await Promise.all([
-    adminClient
-      .from('user_course_progress')
-      .select('*')
-      .in('user_id', userIds)
-      .order('updated_at', { ascending: false }),
-    adminClient
-      .from('courses')
-      .select('id, title'),
-    adminClient.auth.admin.listUsers(),
-  ])
-
-  const progressRows = progressResult.data || []
-  const courseRows = courseResult.data || []
-  const authUsers = authUsersResult.data?.users || []
-
-  const courseTitleMap = new Map<string, string>()
-  courseRows.forEach((course) => courseTitleMap.set(course.id, course.title))
-
-  const latestProgressMap = new Map<string, (typeof progressRows)[number]>()
-  progressRows.forEach((row) => {
-    const current = latestProgressMap.get(row.course_id)
-    const newUpdatedAt = row.updated_at ? new Date(row.updated_at).getTime() : 0
-    const currentUpdatedAt = current?.updated_at ? new Date(current.updated_at).getTime() : 0
-
-    if (!current || newUpdatedAt >= currentUpdatedAt) {
-      latestProgressMap.set(row.course_id, row)
-    }
-  })
-
-  const requiredCourseIds = await getUserRequiredCourseIds(profile.id)
-  const requiredCourseIdsArray = Array.from(requiredCourseIds)
-  const requiredCourseTitleMap = new Map<string, string>()
-  courseRows.forEach((course) => {
-    if (requiredCourseIds.has(course.id)) requiredCourseTitleMap.set(course.id, course.title)
-  })
-
-  const courseRecords: TraineeCourseDetail[] = Array.from(latestProgressMap.values()).map((row) => ({
-    course_id: row.course_id,
-    course_title: courseTitleMap.get(row.course_id) || 'Unknown Course',
-    status: row.status || 'Not Started',
-    score: row.score ?? null,
-    started_at: row.created_at || null,
-    completed_at: row.status === 'Completed' ? (row.updated_at || row.created_at) : null,
-    updated_at: row.updated_at || row.created_at || null,
-    required: requiredCourseIds.has(row.course_id),
-  }))
-
-  const requiredCourses: TraineeRequiredCourseStatus[] = requiredCourseIdsArray.map((courseId) => {
-    const row = latestProgressMap.get(courseId)
-    const status: TraineeRequiredCourseStatus['status'] = row?.status === 'Completed'
-      ? 'Completed'
-      : row?.status === 'In Progress'
-        ? 'In Progress'
-        : 'Not Started'
-
-    return {
-      course_id: courseId,
-      course_title: requiredCourseTitleMap.get(courseId) || courseTitleMap.get(courseId) || 'Unknown Course',
-      status,
-      score: row?.score ?? null,
-      required: true,
-    }
-  })
-
-  const totalStarted = courseRecords.length
-  const completed = courseRecords.filter((course) => course.status === 'Completed').length
-  const inProgress = courseRecords.filter((course) => course.status === 'In Progress').length
-  const completionRate = totalStarted > 0 ? Math.round((completed / totalStarted) * 100) : 0
-
-  const requiredCompleted = requiredCourses.filter((course) => course.status === 'Completed').length
-  const requiredInProgress = requiredCourses.filter((course) => course.status === 'In Progress').length
-  const requiredMissing = requiredCourses.filter((course) => course.status === 'Not Started').length
-
-  const authMatch = authUsers.find((user) => user.id === profile.auth_user_id || user.email?.toLowerCase() === profile.email?.toLowerCase())
-
-  const profileRecord: ProfileRecord = {
+  return {
     ...profile,
     account_status: profile.employment_status || profile.account_status || 'Active',
     employment_status: profile.employment_status || profile.account_status || 'Active',
     last_active_at: authMatch?.last_sign_in_at || null,
   }
-
-  return {
-    profile: profileRecord,
-    summary: {
-      totalStarted,
-      completed,
-      inProgress,
-      completionRate,
-      totalRequired: requiredCourses.length,
-      requiredCompleted,
-      requiredInProgress,
-      requiredMissing,
-    },
-    courses: courseRecords,
-    requiredCourses,
-  }
 }
-
-/**
- * Fetch a specific trainee's course progress for the admin progress modal.
- */
-export async function getTraineeProgress(profileId: string): Promise<TraineeProgressRecord[]> {
-  await verifyAdmin()
-  const adminClient = createAdminClient()
-
-  // Get the profile to find both profile id and auth_user_id
-  const { data: profile } = await adminClient
-    .from('profiles')
-    .select('id, auth_user_id')
-    .eq('id', profileId)
-    .single()
-
-  if (!profile) return []
-
-  // Query progress using both profile id and auth_user_id
-  const userIds = [profile.id, profile.auth_user_id].filter(Boolean) as string[]
-  const { data: progressRows, error: progressErr } = await adminClient
-    .from('user_course_progress')
-    .select('course_id, status, score, updated_at, created_at')
-    .in('user_id', userIds)
-    .order('updated_at', { ascending: false })
-
-  if (progressErr || !progressRows || progressRows.length === 0) return []
-
-  // Fetch course titles for all courses in progress
-  const courseIds = [...new Set(progressRows.map((r) => r.course_id))]
-  const { data: courses } = await adminClient
-    .from('courses')
-    .select('id, title')
-    .in('id', courseIds)
-
-  const courseMap = new Map<string, string>()
-  ;(courses || []).forEach((c) => courseMap.set(c.id, c.title))
-
-  return progressRows.map((row) => ({
-    course_id: row.course_id,
-    course_title: courseMap.get(row.course_id) || 'Unknown Course',
-    status: row.status,
-    score: row.score,
-    updated_at: row.updated_at,
-    created_at: row.created_at,
-  }))
-}
-
