@@ -155,3 +155,27 @@ create index if not exists idx_access_requests_status on public.access_requests 
 
 alter table public.access_requests enable row level security;
 grant all on public.access_requests to service_role;
+
+-- ===========================================================================
+-- Department groups
+-- Added 2026-12-11. Safe to re-run.
+-- Microsoft 365 department names aren't standardized ("IT" and "IT USA",
+-- "TEC Mesa" for a store), so groups gather them under one name. A tool's
+-- audience_departments can name a group ("IT") or a single department ("IT USA").
+-- ===========================================================================
+create table if not exists public.department_groups (
+  id           uuid primary key default gen_random_uuid(),
+  name         text not null check (length(btrim(name)) between 1 and 60),
+  departments  text[] not null default '{}',     -- exact Microsoft 365 department names
+  match_prefix text check (match_prefix is null or length(btrim(match_prefix)) between 1 and 40),
+                                                 -- also every department starting with this word, e.g. 'TEC'
+  revision     integer not null default 1,       -- bumped on every edit (stops two admins overwriting each other)
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  updated_by   uuid references public.profiles (id) on delete set null
+);
+
+create unique index if not exists department_groups_name_key on public.department_groups (lower(btrim(name)));
+
+alter table public.department_groups enable row level security;
+grant all on public.department_groups to service_role;

@@ -38,9 +38,10 @@ The Azure (Microsoft) provider, its client ID and secret, and the allowed redire
 
 1. **Create the project** in Supabase.
 2. **Create the tables:** open SQL Editor, paste in [`supabase/setup/toolbox_schema.sql`](supabase/setup/toolbox_schema.sql), and run it.
-   Then run [`supabase/setup/seed_tools.sql`](supabase/setup/seed_tools.sql) to load the starter tools and quick links.
-   Both files are safe to run again: they only add what's missing and never overwrite edits made in `/admin/tools`.
-   **Updating an existing project:** run both files again to add the new tables.
+   Then run [`supabase/setup/seed_tools.sql`](supabase/setup/seed_tools.sql) to load the starter tools and quick links,
+   and [`supabase/setup/seed_department_groups.sql`](supabase/setup/seed_department_groups.sql) to load the starter department groups.
+   All three files are safe to run again: they only add what's missing and never overwrite edits made in `/admin`.
+   **Updating an existing project:** run `toolbox_schema.sql` again to add new tables, then any seed file you haven't run yet.
 3. **Copy the API keys** (Project Settings → API) into `.env.local`:
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (anon/public key) and `SUPABASE_SERVICE_ROLE_KEY` (service_role key; keep it secret).
 4. **Point Microsoft at the new project.** In Azure Portal → Microsoft Entra ID → App registrations, open the

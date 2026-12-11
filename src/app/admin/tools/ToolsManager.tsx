@@ -43,10 +43,13 @@ function StatusPill({ status }: { status: ToolStatus }) {
 
 export default function ToolsManager({
   tools,
+  groups: groupNames,
   departments,
   loadError,
 }: {
   tools: ToolRecord[];
+  /** Department group names, offered first in the audience picker. */
+  groups: string[];
   departments: string[];
   loadError?: string;
 }) {
@@ -301,6 +304,7 @@ export default function ToolsManager({
           tool={editing.tool}
           defaultSection={editing.section}
           sections={allSections}
+          groups={groupNames}
           departments={departments}
           onClose={() => setEditing(null)}
           onSaved={(saved, created) => {

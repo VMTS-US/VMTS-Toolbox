@@ -4,12 +4,18 @@
  *
  * Visibility:
  *   - `audience_departments` empty  -> everyone sees it.
- *   - otherwise only people whose Microsoft 365 department is in the list
- *     (case-insensitive, extra spaces ignored).
+ *   - otherwise each entry is a department group name ("IT") or a single Microsoft 365
+ *     department ("IT USA"). A person sees the tool if their department is listed, or is in
+ *     a listed group (see lib/departments). Capitals and extra spaces are ignored.
  *   - Admins see every tool that isn't retired, with a label saying who it's for.
  *   - Retired tools never show on the dashboard (they stay in /admin/tools to restore).
  * Filtering runs on the server, so people never receive tools they can't see.
  */
+import { audienceKeysFor, normalizeLabel, type DepartmentGroup } from "./departments.ts";
+
+export { normalizeLabel };
+
+type Groups = Pick<DepartmentGroup, "name" | "departments" | "match_prefix">[];
 
 export const TOOL_ICON_KEYS = [
   "wrench",
@@ -100,18 +106,18 @@ export function isToolIconKey(value: string): value is ToolIconKey {
   return (TOOL_ICON_KEYS as readonly string[]).includes(value);
 }
 
-export function normalizeLabel(value: string | null | undefined): string {
-  return (value || "").trim().replace(/\s+/g, " ").toLowerCase();
-}
-
-/** Does this person's department match the tool's audience? An empty audience matches everyone. */
+/**
+ * Does this person match the tool's audience, directly or through one of their department's
+ * groups? An empty audience matches everyone.
+ */
 export function canSeeTool(
   tool: Pick<ToolRecord, "audience_departments">,
-  person: { department?: string | null } | null
+  person: { department?: string | null } | null,
+  groups: Groups = []
 ): boolean {
   if (tool.audience_departments.length === 0) return true;
-  const department = normalizeLabel(person?.department);
-  return !!department && tool.audience_departments.some((d) => normalizeLabel(d) === department);
+  const keys = audienceKeysFor(person?.department, groups);
+  return tool.audience_departments.some((entry) => keys.has(normalizeLabel(entry)));
 }
 
 /** Sections in dashboard order: "Everyone" first, then A–Z. */
@@ -134,11 +140,17 @@ export function compareTools(
 export function getToolsForPerson(
   tools: ToolRecord[],
   person: { department?: string | null } | null,
-  options: { isAdmin?: boolean } = {}
+  options: { isAdmin?: boolean; groups?: Groups } = {}
 ): DashboardTool[] {
+  const keys = audienceKeysFor(person?.department, options.groups ?? []);
   return tools
     .filter((tool) => tool.status !== "retired")
-    .filter((tool) => options.isAdmin || canSeeTool(tool, person))
+    .filter(
+      (tool) =>
+        options.isAdmin ||
+        tool.audience_departments.length === 0 ||
+        tool.audience_departments.some((entry) => keys.has(normalizeLabel(entry)))
+    )
     .sort(compareTools)
     .map((tool) => ({
       id: tool.id,

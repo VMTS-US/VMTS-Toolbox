@@ -1,5 +1,6 @@
 'use client'
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { PlusIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import Dialog from "@/components/ui/Dialog";
@@ -34,10 +35,24 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
+const pickerHeading = "px-2 text-xs font-semibold uppercase tracking-wide text-vmts-text-muted";
+
+function PickerOption({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
+  return (
+    <li>
+      <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-vmts-text hover:bg-white">
+        <input type="checkbox" checked={checked} onChange={onChange} className="size-4 cursor-pointer accent-vmts-accent" />
+        <span className="truncate">{label}</span>
+      </label>
+    </li>
+  );
+}
+
 /** Add or edit one tool or quick link. Mounted fresh each time it opens, so state starts from `tool`. */
 export default function ToolForm({
   tool,
   sections,
+  groups,
   departments,
   defaultSection,
   onClose,
@@ -45,6 +60,9 @@ export default function ToolForm({
 }: {
   tool: ToolRecord | null;
   sections: string[];
+  /** Department group names (each covers several Microsoft 365 departments). */
+  groups: string[];
+  /** Single Microsoft 365 departments. */
   departments: string[];
   defaultSection?: string;
   onClose: () => void;
@@ -70,7 +88,11 @@ export default function ToolForm({
   const isChosen = (dept: string) => chosen.some((d) => normalizeLabel(d) === normalizeLabel(dept));
   const toggleDepartment = (dept: string) =>
     setChosen((current) => (isChosen(dept) ? current.filter((d) => normalizeLabel(d) !== normalizeLabel(dept)) : [...current, dept]));
-  const departmentOptions = [...departments, ...chosen.filter((d) => !departments.some((k) => normalizeLabel(k) === normalizeLabel(d)))];
+  const isGroup = (value: string) => groups.some((g) => normalizeLabel(g) === normalizeLabel(value));
+  const departmentOptions = [
+    ...departments.filter((d) => !isGroup(d)),
+    ...chosen.filter((d) => !isGroup(d) && !departments.some((k) => normalizeLabel(k) === normalizeLabel(d))),
+  ];
 
   const addExtraDepartment = () => {
     const value = extraDepartment.trim().replace(/\s+/g, " ");
@@ -83,7 +105,7 @@ export default function ToolForm({
     event.preventDefault();
     setFormError(null);
     if (limited && chosen.length === 0) {
-      setErrors({ departments: "Pick at least one department, or choose Everyone." });
+      setErrors({ departments: "Pick at least one group or department, or choose Everyone." });
       return;
     }
     const input: ToolInput = {
@@ -316,21 +338,34 @@ export default function ToolForm({
             </label>
             <label className="flex cursor-pointer items-center gap-2">
               <input type="radio" name="audience" checked={limited} onChange={() => setLimited(true)} className="size-4 cursor-pointer accent-vmts-accent" />
-              Only these departments
+              Only certain departments
             </label>
           </div>
 
           {limited && (
-            <div className="mt-3 rounded-lg border border-vmts-border bg-vmts-background/50 p-3">
+            <div className="mt-3 rounded-lg border border-vmts-border bg-vmts-background/50 p-3" aria-describedby={described("departments", true)}>
+              <h3 className={pickerHeading}>Groups</h3>
+              {groups.length > 0 ? (
+                <ul className="mt-1 grid gap-1 xs:grid-cols-2 sm:grid-cols-3">
+                  {groups.map((name) => (
+                    <PickerOption key={name} label={name} checked={isChosen(name)} onChange={() => toggleDepartment(name)} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-2 py-1.5 text-sm text-vmts-text-muted">
+                  No groups yet. Set them up on the{" "}
+                  <Link href="/admin/departments" className="font-medium text-vmts-accent hover:underline">
+                    Departments
+                  </Link>{" "}
+                  page.
+                </p>
+              )}
+
+              <h3 className={`${pickerHeading} mt-3 border-t border-vmts-border pt-3`}>Single departments</h3>
               {departmentOptions.length > 0 ? (
-                <ul className="grid max-h-48 gap-1 overflow-y-auto sm:grid-cols-2" aria-describedby={described("departments", true)}>
+                <ul className="mt-1 grid max-h-48 gap-1 overflow-y-auto sm:grid-cols-2">
                   {departmentOptions.map((dept) => (
-                    <li key={dept}>
-                      <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-vmts-text hover:bg-white">
-                        <input type="checkbox" checked={isChosen(dept)} onChange={() => toggleDepartment(dept)} className="size-4 cursor-pointer accent-vmts-accent" />
-                        <span className="truncate">{dept}</span>
-                      </label>
-                    </li>
+                    <PickerOption key={dept} label={dept} checked={isChosen(dept)} onChange={() => toggleDepartment(dept)} />
                   ))}
                 </ul>
               ) : (
@@ -360,7 +395,8 @@ export default function ToolForm({
                 </button>
               </div>
               <p id="departments-hint" className={`${hintClass} px-0.5`}>
-                Must match the department in Microsoft 365 (capitals don&rsquo;t matter). Admins always see every tool.
+                A group covers every department in it. A single department must match Microsoft 365 exactly
+                (capitals don&rsquo;t matter). Admins always see every tool.
               </p>
             </div>
           )}

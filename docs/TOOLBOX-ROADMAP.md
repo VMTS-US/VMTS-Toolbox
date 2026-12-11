@@ -1,6 +1,6 @@
 # VMTS Toolbox: roadmap and decisions
 
-Last updated: 2026-12-09. Status: the tools database, admin pages, favorites, recently used, request access, tool status and phone install are built on the `tools-admin` branch. The network check and the open questions below are still to do.
+Last updated: 2026-12-11. Status: the tools database, admin pages, favorites, recently used, request access, tool status and phone install are built on the `tools-admin` branch. The network check and the open questions below are still to do.
 
 Related: [TOOLS-HTTPS-PLAN.md](TOOLS-HTTPS-PLAN.md), the IT project to put every internal tool behind https.
 
@@ -95,8 +95,16 @@ everything else normally.
 
 ## Open questions
 
-- [ ] Exact Microsoft 365 department names. Jake is collecting them; expected in about a day.
-- [ ] Is "IT - Pricing Team" a real department value, or a group inside IT?
+- [x] Exact Microsoft 365 department names. Received 2026-12-11: 50 names, not standardized
+      (e.g. "IT" and "IT USA", stores as "TEC <name>"). Solved with department groups, managed in
+      /admin/departments; starter groups in supabase/setup/seed_department_groups.sql.
+      Decisions: Blue Diamond is a store (missing its TEC prefix); IFILTER is its own group;
+      General Overhead is the "Admin" group; ACE OVH is left out for now.
+- [x] Is "IT - Pricing Team" a real department value? No. The two pricing tools still point at it,
+      so only admins see them until their audience is changed.
+- [ ] Should the sales area departments (East PHX 1, Dallas Area, Las Vegas 2...) see store tools?
+      For now they're in the Sales group only.
+- [ ] Store regions (Phoenix, Las Vegas, Dallas) as groups? Not set up yet.
 - [ ] Where should access requests go: a list on the admin page, an email to admins, an IT
       Helpdesk ticket, or a combination?
 - [ ] Is the VPN full or split tunnel? See the https plan for how to check.

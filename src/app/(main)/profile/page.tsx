@@ -15,21 +15,30 @@ import { RoleBadge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import PageHeader, { pageBody } from "@/components/ui/PageHeader";
 import { getCurrentUser } from "@/lib/current-user";
+import { groupsForDepartment } from "@/lib/departments";
 import { getToolsForPerson } from "@/lib/tools";
+import { listGroupsForMatching } from "@/server/departments";
 import { listTools } from "@/server/tools";
 
 export const metadata = { title: "My Profile" };
 
 export default async function ProfilePage() {
   const { profile, displayName, email, isAdmin } = await getCurrentUser();
+  const groups = await listGroupsForMatching();
   const toolCount = await listTools()
-    .then((tools) => getToolsForPerson(tools, profile, { isAdmin }).filter((tool) => tool.kind === "tool" && tool.url).length)
+    .then((tools) => getToolsForPerson(tools, profile, { isAdmin, groups }).filter((tool) => tool.kind === "tool" && tool.url).length)
     .catch(() => null);
+  const myGroups = groupsForDepartment(groups, profile?.department).map((g) => g.name);
 
   const facts = [
     { icon: EnvelopeSimpleIcon, label: "Email", value: email },
     { icon: PhoneIcon, label: "Phone", value: profile?.phone },
-    { icon: BuildingsIcon, label: "Department", value: profile?.department },
+    {
+      icon: BuildingsIcon,
+      label: "Department",
+      // Show the Toolbox group too, e.g. "TEC Mesa (Stores)", since that decides which tools they see.
+      value: profile?.department && myGroups.length > 0 ? `${profile.department} (${myGroups.join(", ")})` : profile?.department,
+    },
     { icon: BriefcaseIcon, label: "Job title", value: profile?.job_title },
     { icon: MapPinIcon, label: "Location", value: profile?.location },
     { icon: ShieldCheckIcon, label: "Toolbox access", value: isAdmin ? "Administrator" : "Employee" },

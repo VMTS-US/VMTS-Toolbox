@@ -6,8 +6,9 @@
 --
 -- Placeholders to check in /admin/tools:
 --   * Descriptions are drafts written from each tool's name.
---   * Audiences use the section names from the list ("Accounting", "IT", ...).
---     Change them to the exact Microsoft 365 department names once you have them.
+--   * Audiences use department group names ("Accounting", "IT", ...), which
+--     seed_department_groups.sql sets up. "IT - Pricing Team" and "Property Management"
+--     aren't real departments or groups: change who can see those tools in /admin/tools.
 
 insert into public.tools (slug, name, description, url, kind, section, icon, network_only, audience_departments, sort_order)
 values

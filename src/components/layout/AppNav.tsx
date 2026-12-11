@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BuildingsIcon,
   ChartPieSliceIcon,
   LifebuoyIcon,
   ListIcon,
@@ -210,6 +211,7 @@ export default function AppNav({ displayName, email, jobTitle, isAdmin, openRequ
             items: [
               { name: "Overview", href: "/admin", icon: ChartPieSliceIcon, exact: true },
               { name: "Tools", href: "/admin/tools", icon: WrenchIcon },
+              { name: "Departments", href: "/admin/departments", icon: BuildingsIcon },
               { name: "Requests", href: "/admin/requests", icon: TrayIcon, badge: openRequests },
               { name: "Users", href: "/admin/users", icon: UsersThreeIcon },
             ],
