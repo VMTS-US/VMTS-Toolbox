@@ -3,8 +3,6 @@
 --
 -- Safe to re-run: groups that already exist (same name) are left alone, so edits
 -- made in /admin/departments are never overwritten.
---
--- Left out on purpose: ACE OVH. It shows under "Not in a group" in /admin/departments.
 
 insert into public.department_groups (name, match_prefix, departments)
 values
@@ -18,5 +16,7 @@ values
   ('Warehouse and Trucking', null,  '{"Warehousing Phoenix","Trucking Phoenix","Trucking Dallas"}'),
   ('Sales',                  null,  '{"Sales Overhead","Sales OVH Vegas","Dallas Area","Las Vegas Area","Las Vegas 2","East PHX 1","East PHX 2","West PHX 1","West PHX 2"}'),
   ('iFilter',                null,  '{"IFILTER"}'),
-  ('Admin',                  null,  '{"General Overhead"}')
+  -- The admin team (General Overhead), not Toolbox admins: that's the role on /admin/users.
+  ('Admin',                  null,  '{"General Overhead"}'),
+  ('ACE',                    null,  '{"ACE OVH"}')
 on conflict do nothing;
