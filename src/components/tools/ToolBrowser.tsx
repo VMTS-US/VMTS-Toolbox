@@ -353,13 +353,13 @@ export default function ToolBrowser({
     <>
       {/* ---- Hero: greeting, search and quick links ---- */}
       <header className="vmts-navy vmts-hero-fill relative isolate overflow-hidden text-white">
-        <div aria-hidden className="vmts-hero-dots pointer-events-none absolute inset-0 -z-10" />
+        <div aria-hidden className="vmts-hero-grid pointer-events-none absolute inset-0 -z-10" />
         <Image
           src="/brand/vmts-seahorse-white.png"
           alt=""
           width={699}
           height={1548}
-          className="pointer-events-none absolute -bottom-16 right-[4%] -z-10 hidden h-[22rem] w-auto opacity-[0.07] md:block"
+          className="pointer-events-none absolute -bottom-6 right-[4%] -z-10 hidden h-[22rem] w-auto opacity-[0.07] md:block"
         />
         <div className={`${pageContainer} pb-14 pt-6 sm:pb-16 sm:pt-8 lg:pb-[4.5rem] lg:pt-12`}>
           <div className="max-w-3xl">
