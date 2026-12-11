@@ -1,5 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/utils/supabase/admin";
+import { listDepartmentCounts, listGroupsForMatching } from "@/server/departments";
+import type { DepartmentGroup } from "@/lib/departments";
 import {
   compareTools,
   getToolsForPerson,
@@ -25,9 +27,9 @@ export class ToolsSetupError extends Error {
 
 export class ConflictError extends Error {}
 
-type DbError = { code?: string; message: string } | null;
+export type DbError = { code?: string; message: string } | null;
 
-function check(error: DbError, context: string): void {
+export function check(error: DbError, context: string): void {
   if (!error) return;
   // 42P01: table missing (Postgres). PGRST205/PGRST202: table or function not found (PostgREST).
   if (error.code === "42P01" || error.code === "PGRST205" || error.code === "PGRST202") throw new ToolsSetupError();
@@ -35,7 +37,7 @@ function check(error: DbError, context: string): void {
   throw new Error("Something went wrong talking to the database. Try again.");
 }
 
-const db = () => createAdminClient();
+export const db = () => createAdminClient();
 
 // ---------------------------------------------------------------------------
 // Dashboard
@@ -58,8 +60,9 @@ export async function getDashboard(
   options: { isAdmin: boolean }
 ): Promise<Dashboard> {
   const client = db();
-  const [tools, favorites, visits] = await Promise.all([
+  const [tools, groups, favorites, visits] = await Promise.all([
     listTools(),
+    listGroupsForMatching(),
     client.from("tool_favorites").select("tool_id").eq("profile_id", profile.id),
     client
       .from("tool_visits")
@@ -71,7 +74,7 @@ export async function getDashboard(
   check(favorites.error, "list favorites");
   check(visits.error, "list visits");
 
-  const visible = getToolsForPerson(tools, profile, options);
+  const visible = getToolsForPerson(tools, profile, { ...options, groups });
   const visibleIds = new Set(visible.map((tool) => tool.id));
   return {
     tools: visible,
@@ -90,10 +93,13 @@ async function getVisibleTool(
   profile: { department?: string | null },
   isAdmin: boolean
 ): Promise<DashboardTool | null> {
-  const { data, error } = await db().from("tools").select("*").eq("id", toolId).maybeSingle();
+  const [{ data, error }, groups] = await Promise.all([
+    db().from("tools").select("*").eq("id", toolId).maybeSingle(),
+    listGroupsForMatching(),
+  ]);
   check(error, "get tool");
   if (!data) return null;
-  return getToolsForPerson([data as ToolRecord], profile, { isAdmin })[0] ?? null;
+  return getToolsForPerson([data as ToolRecord], profile, { isAdmin, groups })[0] ?? null;
 }
 
 export async function setFavorite(
@@ -255,12 +261,16 @@ export async function moveTool(id: string, direction: "up" | "down"): Promise<vo
   }
 }
 
-/** Departments to offer in the audience picker: from people's profiles plus any already used on tools. */
-export async function listKnownDepartments(tools: ToolRecord[]): Promise<string[]> {
-  const { data, error } = await db().from("profiles").select("department").not("department", "is", null);
-  check(error, "list departments");
+/**
+ * Single departments to offer in the audience picker: from people's profiles, the groups,
+ * and any already used on tools (leaving out group names, which are offered separately).
+ */
+export async function listKnownDepartments(tools: ToolRecord[], groups: DepartmentGroup[]): Promise<string[]> {
+  const counts = await listDepartmentCounts();
+  const groupNames = new Set(groups.map((g) => normalizeLabel(g.name)));
   const byKey = new Map<string, string>();
-  for (const value of [...(data ?? []).map((row) => row.department as string), ...tools.flatMap((t) => t.audience_departments)]) {
+  const used = tools.flatMap((t) => t.audience_departments).filter((d) => !groupNames.has(normalizeLabel(d)));
+  for (const value of [...counts.keys(), ...groups.flatMap((g) => g.departments), ...used]) {
     const label = (value || "").trim().replace(/\s+/g, " ");
     if (label && !byKey.has(normalizeLabel(label))) byKey.set(normalizeLabel(label), label);
   }
