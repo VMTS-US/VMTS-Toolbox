@@ -6,9 +6,9 @@
 --
 -- Placeholders to check in /admin/tools:
 --   * Descriptions are drafts written from each tool's name.
---   * Audiences use department group names ("Accounting", "IT", ...), which
---     seed_department_groups.sql sets up. "IT - Pricing Team" and "Property Management"
---     aren't real departments or groups: change who can see those tools in /admin/tools.
+--   * Audiences use department group names ("Accounting", "IT", "Admin", ...), which
+--     seed_department_groups.sql sets up. "Admin" is the General Overhead team, not
+--     Toolbox admins.
 
 insert into public.tools (slug, name, description, url, kind, section, icon, network_only, audience_departments, sort_order)
 values
@@ -32,15 +32,15 @@ values
   ('google-analytics',  'Google Analytics',  'Website traffic and marketing reports.', 'http://10.200.100.77:3000/marketing/', 'tool', 'Marketing', 'chart-line', true, '{Marketing}', 30),
 
   -- Property Management
-  ('property-management', 'Property Management', 'Buildings, leases and facility details.', 'http://10.200.100.77:3000/property.html', 'tool', 'Property Management', 'buildings', true, '{"Property Management"}', 10),
+  ('property-management', 'Property Management', 'Buildings, leases and facility details.', 'http://10.200.100.77:3000/property.html', 'tool', 'Property Management', 'buildings', true, '{Admin}', 10),
 
   -- Purchasing
   ('po-deletion',             'PO Deletion',             'Remove purchase orders.', 'http://10.200.100.77:5184/', 'tool', 'Purchasing', 'file-x', true, '{Purchasing}', 10),
   ('receiving-priority-list', 'Receiving Priority List', 'See which incoming orders to receive first.', 'http://10.200.100.77:5185/', 'tool', 'Purchasing', 'truck', true, '{Purchasing}', 20),
 
-  -- IT - Pricing Team
-  ('pricing-matrix', 'Pricing Matrix', 'Look up the pricing matrix.', 'http://10.200.100.77:3000/Pricing-Matrix-All.html', 'tool', 'IT - Pricing Team', 'tag', true, '{"IT - Pricing Team"}', 10),
-  ('ace-pricing',    'ACE Pricing',    'ACE pricing lookups and updates.', 'http://10.200.100.77:3000/ace-pricing', 'tool', 'IT - Pricing Team', 'currency-dollar', true, '{"IT - Pricing Team"}', 20),
+  -- Pricing: the matrix for stores, ACE pricing for ACE, both for IT
+  ('pricing-matrix', 'Pricing Matrix', 'Look up the pricing matrix.', 'http://10.200.100.77:3000/Pricing-Matrix-All.html', 'tool', 'Pricing', 'tag', true, '{Stores,IT}', 10),
+  ('ace-pricing',    'ACE Pricing',    'ACE pricing lookups and updates.', 'http://10.200.100.77:3000/ace-pricing', 'tool', 'Pricing', 'currency-dollar', true, '{ACE,IT}', 20),
 
   -- IT
   ('sap-lookup',               'SAP Roles / TCode Lookup', 'Look up SAP roles and transaction codes.', 'http://10.200.100.77:3000/sap-lookup.html', 'tool', 'IT', 'key', true, '{IT}', 10),

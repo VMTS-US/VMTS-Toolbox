@@ -99,9 +99,10 @@ everything else normally.
       (e.g. "IT" and "IT USA", stores as "TEC <name>"). Solved with department groups, managed in
       /admin/departments; starter groups in supabase/setup/seed_department_groups.sql.
       Decisions: Blue Diamond is a store (missing its TEC prefix); IFILTER is its own group;
-      General Overhead is the "Admin" group; ACE OVH is left out for now.
-- [x] Is "IT - Pricing Team" a real department value? No. The two pricing tools still point at it,
-      so only admins see them until their audience is changed.
+      General Overhead is the "Admin" group (the admin team, not Toolbox admins); ACE OVH is the
+      "ACE" group. Property Management goes to the Admin group.
+- [x] Is "IT - Pricing Team" a real department value? No. The two tools are now in a "Pricing"
+      section: Pricing Matrix for Stores and IT, ACE Pricing for ACE and IT (2026-12-11).
 - [ ] Should the sales area departments (East PHX 1, Dallas Area, Las Vegas 2...) see store tools?
       For now they're in the Sales group only.
 - [ ] Store regions (Phoenix, Las Vegas, Dallas) as groups? Not set up yet.
