@@ -158,9 +158,18 @@ body {
       radial-gradient(50% 90% at 0% 100%, color-mix(in srgb, var(--vmts-accent) 14%, transparent), transparent 70%),
       linear-gradient(135deg, var(--color-vmts-primary), var(--color-vmts-primary-deep));
   }
-  .vmts-hero-dots {
-    background-image: radial-gradient(color-mix(in srgb, white 10%, transparent) 1px, transparent 1px);
-    background-size: 20px 20px;
+  /* Blueprint-paper grid on the dashboard header: faint squares every 40px, heavier lines
+     every 200px, fading out toward the sidebar */
+  .vmts-hero-grid {
+    --grid-minor: color-mix(in srgb, white 3%, transparent);
+    --grid-major: color-mix(in srgb, white 6.5%, transparent);
+    background-image:
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(180deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(180deg, var(--grid-minor) 1px, transparent 1px);
+    background-size: 200px 200px, 200px 200px, 40px 40px, 40px 40px;
+    background-position: right -1px top -1px;
     mask-image: linear-gradient(90deg, transparent, black 60%);
   }
 
@@ -266,6 +275,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
