@@ -52,7 +52,7 @@ function registerClick(times: number[], count: number, windowMs: number) {
 const ringOnNavy =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vmts-accent focus-visible:ring-offset-2 focus-visible:ring-offset-vmts-primary";
 
-/** Wordmark + "Toolbox". Clicking it 5 times quickly plays the brand motion inside `barRef`. */
+/** Van Marcke wordmark, linking home. Clicking it 5 times quickly plays the brand motion inside `barRef`. */
 function Brand({ barRef, onNavigate }: { barRef: React.RefObject<HTMLElement | null>; onNavigate?: () => void }) {
   const logoRef = useRef<HTMLImageElement>(null);
   const clicks = useRef<number[]>([]);
@@ -78,18 +78,16 @@ function Brand({ barRef, onNavigate }: { barRef: React.RefObject<HTMLElement | n
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         {dash && <BrandMotion start={dash} onDone={endDash} />}
       </div>
-      <Link href="/" onClick={onClick} className={`relative flex min-w-0 items-center gap-3 rounded-md ${ringOnNavy}`}>
+      <Link href="/" onClick={onClick} className={`relative flex w-fit min-w-0 items-center rounded-md ${ringOnNavy}`}>
         <Image
           ref={logoRef}
           src="/brand/vmts-wordmark-white.png"
-          alt="Van Marcke"
+          alt="Van Marcke Toolbox home"
           width={1252}
           height={388}
           className="h-7 w-auto shrink-0"
           priority
         />
-        <span className="h-5 w-px shrink-0 bg-white/25" aria-hidden />
-        <span className="truncate text-[15px] font-medium tracking-tight text-white">Toolbox</span>
       </Link>
     </>
   );
